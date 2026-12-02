@@ -251,8 +251,15 @@
 
   <script>
     const PAGE_SIZE = 5;
-    const LEVEL_SPACING = 90;
-    const NODE_SPACING = 190;
+    // Labels show only on hover, so dots can sit close together. A dot and its
+    // +/− toggle are about 40px wide.
+    const LEVEL_SPACING = 50;
+    const NODE_SPACING = 48;
+    const SIDE_MARGIN = 80;
+
+    // "Show more" links are wider than a dot, so give them extra room.
+    const treeLayout = d3.tree().nodeSize([NODE_SPACING, LEVEL_SPACING])
+      .separation((a, b) => (a.parent === b.parent ? 1 : 1.25) + (a.data.more || b.data.more ? 2 : 0));
 
     const jsonCache = new Map();
     const summary = document.querySelector("#summary");
@@ -664,9 +671,9 @@
     // True if the tree as currently opened fits in the panel without scrolling.
     function fitsInPanel(panel) {
       const root = d3.hierarchy(panel.root, visibleChildren);
-      d3.tree().nodeSize([NODE_SPACING, LEVEL_SPACING])(root);
+      treeLayout(root);
       const [left, right] = d3.extent(root.descendants(), node => node.x);
-      return right - left + 200 <= panel.chart.clientWidth &&
+      return right - left + SIDE_MARGIN <= panel.chart.clientWidth &&
         root.height * LEVEL_SPACING + 100 <= panel.chart.clientHeight;
     }
 
@@ -684,6 +691,8 @@
           node.open = true;
           node.limit = node.children.length;
           if (fitsInPanel(panel)) {
+            // Opened from the start with every child: no toggle needed.
+            node.autoOpened = true;
             next.push(...node.children);
           } else {
             node.open = false;
@@ -840,12 +849,11 @@
 
     function renderTree(panel, anchor) {
       const root = d3.hierarchy(panel.root, visibleChildren);
-      const layout = d3.tree().nodeSize([NODE_SPACING, LEVEL_SPACING]);
-      layout(root);
+      treeLayout(root);
 
       const nodes = root.descendants();
       const [left, right] = d3.extent(nodes, node => node.x);
-      const width = Math.max(panel.chart.clientWidth, right - left + 200);
+      const width = Math.max(panel.chart.clientWidth, right - left + SIDE_MARGIN);
       const height = root.height * LEVEL_SPACING + 100;
       const viewLeft = (left + right - width) / 2;
 
@@ -914,7 +922,8 @@
         .style("text-decoration", "underline").text(d => d.data.id);
 
       // Only dots known to have children get a toggle (or one to retry a failed load).
-      const toggles = button(groups.filter(d => !d.data.more &&
+      // Dots opened in full from the start stay open, so they get none.
+      const toggles = button(groups.filter(d => !d.data.more && !d.data.autoOpened &&
           (d.data.children?.length > 0 || d.data.busy || d.data.loadFailed))
         .append("g").attr("class", "branch-toggle"), item => toggleNode(panel, item),
         d => (d.data.open ? "Collapse " : "Expand ") + d.data.id)
