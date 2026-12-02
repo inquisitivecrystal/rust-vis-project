@@ -485,6 +485,7 @@
         (enabled === panel.defaultTree?.enabled ? "" : " with the selected features");
       panel.status.textContent = panel.statusText;
       updateComparison();
+      autoExpand(panel);
     }
 
     // Feature names a user can turn on, as with `cargo build --features`:
@@ -644,6 +645,56 @@
       return [...children.values()];
     }
 
+    // Load a node's children once, without opening it. Shared by clicks,
+    // auto-expansion and the check that decides whether a dot gets a toggle.
+    function ensureChildren(panel, node) {
+      if (node.children) return Promise.resolve(node.children);
+      node.loading ??= loadChildren(panel, node).then(children => {
+        node.children = children;
+        node.limit ??= PAGE_SIZE;
+        node.loadFailed = false;
+        return children;
+      }, error => {
+        node.loadFailed = true;
+        throw error;
+      }).finally(() => { node.loading = null; });
+      return node.loading;
+    }
+
+    // True if the tree as currently opened fits in the panel without scrolling.
+    function fitsInPanel(panel) {
+      const root = d3.hierarchy(panel.root, visibleChildren);
+      d3.tree().nodeSize([NODE_SPACING, LEVEL_SPACING])(root);
+      const [left, right] = d3.extent(root.descendants(), node => node.x);
+      return right - left + 200 <= panel.chart.clientWidth &&
+        root.height * LEVEL_SPACING + 100 <= panel.chart.clientHeight;
+    }
+
+    // Open the tree level by level, each node with all its children, as long as
+    // the result still fits. Nodes whose children don't fit stay closed.
+    async function autoExpand(panel) {
+      const root = panel.root;
+      let level = [root];
+      while (level.length) {
+        const results = await Promise.allSettled(level.map(node => ensureChildren(panel, node)));
+        if (panel.root !== root) return;
+        const next = [];
+        level.forEach((node, i) => {
+          if (results[i].status !== "fulfilled" || !node.children.length) return;
+          node.open = true;
+          node.limit = node.children.length;
+          if (fitsInPanel(panel)) {
+            next.push(...node.children);
+          } else {
+            node.open = false;
+            node.limit = PAGE_SIZE;
+          }
+        });
+        level = next;
+      }
+      renderTree(panel);
+    }
+
     async function toggleNode(panel, node) {
       if (node.busy) return;
 
@@ -664,10 +715,9 @@
       renderTree(panel);
 
       try {
-        const children = await loadChildren(panel, node);
+        await ensureChildren(panel, node);
         if (panel.requestId !== requestId) return;
 
-        node.children = children;
         node.limit = PAGE_SIZE;
         node.open = true;
         panel.status.textContent = panel.statusText;
@@ -805,6 +855,13 @@
         .attr("height", height)
         .attr("viewBox", [viewLeft, -45, width, height]);
 
+      // Re-rendering replaces every element, so remember what had focus.
+      const focusedElement = svg.node().contains(document.activeElement) ? document.activeElement : null;
+      const focused = focusedElement && {
+        node: d3.select(focusedElement.closest("g.node")).datum()?.data,
+        toggle: focusedElement.classList.contains("branch-toggle")
+      };
+
       svg.selectAll("*").remove();
 
       // Draw links first so they sit behind the node cards.
@@ -856,7 +913,9 @@
       cards.filter(d => d.data.more).append("text").attr("y", 4)
         .style("text-decoration", "underline").text(d => d.data.id);
 
-      const toggles = button(groups.filter(d => !d.data.more && d.data.children?.length !== 0)
+      // Only dots known to have children get a toggle (or one to retry a failed load).
+      const toggles = button(groups.filter(d => !d.data.more &&
+          (d.data.children?.length > 0 || d.data.busy || d.data.loadFailed))
         .append("g").attr("class", "branch-toggle"), item => toggleNode(panel, item),
         d => (d.data.open ? "Collapse " : "Expand ") + d.data.id)
         .attr("aria-expanded", d => Boolean(d.data.open));
@@ -874,6 +933,20 @@
           panel.chart.scrollLeft = x - panel.chart.clientWidth / 2;
           (selected.select(".branch-toggle").node() ?? selected.select(".card").node()).focus({ preventScroll: true });
         }
+      } else if (focused?.node) {
+        const selected = groups.filter(node => node.data === focused.node);
+        const target = focused.toggle ? selected.select(".branch-toggle") : selected.select(".card");
+        target.node()?.focus({ preventScroll: true });
+      }
+
+      // Find out which dots on screen have children, then redraw so the
+      // ones that can't be expanded show no toggle.
+      const unknown = nodes.map(node => node.data)
+        .filter(node => !node.more && !node.children && !node.loading && !node.loadFailed);
+      if (unknown.length) {
+        const current = panel.root;
+        Promise.allSettled(unknown.map(node => ensureChildren(panel, node)))
+          .then(() => { if (panel.root === current) renderTree(panel); });
       }
     }
 
