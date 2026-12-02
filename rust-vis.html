@@ -128,22 +128,31 @@
       text-anchor: middle;
     }
 
-    .node rect {
+    .node circle {
       fill: white;
       stroke: black;
     }
 
-    .node.optional rect {
+    .node.optional circle {
         fill: #cbd5e1;
     }
 
+    .node-label {
+      visibility: hidden;
+      pointer-events: none;
+      paint-order: stroke;
+      stroke: white;
+      stroke-width: 4px;
+      stroke-linejoin: round;
+    }
+    .node:hover .node-label, .node:focus-within .node-label { visibility: visible; }
     .node.shared .card text { text-decoration: underline; }
 
     .node[role="button"] {
       cursor: pointer;
     }
 
-    .node:focus rect {
+    .node:focus circle {
       stroke: black;
       stroke-width: 3;
     }
@@ -158,16 +167,16 @@
     input { background: white; color: black; }
     :focus-visible { outline: 2px solid black; outline-offset: 2px; }
     ::selection { background: black; color: white; }
-    .node.path-node .card rect { stroke: black; stroke-width: 2.5; }
-    .node.current-node .card rect { stroke: black; stroke-width: 4; }
+    .node.path-node .card circle { stroke: black; stroke-width: 2.5; }
+    .node.current-node .card circle { stroke: black; stroke-width: 4; }
     .node.current-node .card text { font-weight: 700; }
     .link.path-link { stroke: black; stroke-width: 3; }
-    .node.dimmed .card rect, .node.dimmed .branch-toggle rect { stroke-width: .6; }
+    .node.dimmed .card circle, .node.dimmed .branch-toggle circle { stroke-width: .6; }
     .node.dimmed text { font-weight: 300; }
-    .node.dimmed:hover .card rect, .node.dimmed:focus-within .card rect { stroke-width: 1.5; }
+    .node.dimmed:hover .card circle, .node.dimmed:focus-within .card circle { stroke-width: 1.5; }
     .link.dimmed { stroke-width: .55; }
     .node [role=button] { cursor: pointer; }
-    .node [role=button]:focus rect { stroke: black; stroke-width: 2; }
+    .node [role=button]:focus circle { stroke: black; stroke-width: 2; }
   </style>
 </head>
 
@@ -176,8 +185,8 @@
     <h1>Compare Rust crates</h1>
     <p id="summary" aria-live="polite"></p>
     <p>
-      Underlined crate names are shared dependency versions. Dashed and highlighted blocks indicate
-      optional dependencies. Click a crate to see its details below its graph. Use + or − to expand or collapse its branch.
+      Hover over a point to see its crate name and version. Underlined names indicate shared dependency versions.
+      Shaded points and dashed links indicate optional dependencies. Click a point for details below its graph. Use + or − to expand or collapse its branch.
     </p>
 
     <div id="search-bars" role="group" aria-label="Crate search"></div>
@@ -658,24 +667,21 @@
         item => item.more ? toggleNode(panel, item) : showDetails(panel, item),
         d => d.data.more ? d.data.id : "Details for " + d.data.id);
       cards.append("title").text(d => d.data.id);
-      cards.append("rect").attr("x", -87).attr("y", -19).attr("width", 174)
-        .attr("height", 38).attr("rx", 7);
-      cards.append("text").attr("x", d => d.data.more ? 0 : 12).attr("y", 4)
-        .each(function (d) {
-          const id = d.data.id;
-          this.textContent = id;
-          let length = id.length;
-          while (this.getComputedTextLength() > 136 && length > 1)
-            this.textContent = id.slice(0, --length) + "…";
-        });
+      const points = cards.filter(d => !d.data.more);
+      points.append("circle").attr("r", 8);
+      points.append("text").attr("class", "node-label").attr("y", -17)
+        .text(d => d.data.id);
+
+      // Paging is an action, so keep its label visible.
+      cards.filter(d => d.data.more).append("text").attr("y", 4)
+        .style("text-decoration", "underline").text(d => d.data.id);
 
       const toggles = button(groups.filter(d => !d.data.more && d.data.children?.length !== 0)
         .append("g").attr("class", "branch-toggle"), item => toggleNode(panel, item),
         d => (d.data.open ? "Collapse " : "Expand ") + d.data.id)
         .attr("aria-expanded", d => Boolean(d.data.open));
-      toggles.append("rect").attr("x", -86).attr("y", -18).attr("width", 29)
-        .attr("height", 36).attr("rx", 6);
-      toggles.append("text").attr("x", -72).attr("y", 4).text(d => nodePrefix(d.data));
+      toggles.append("circle").attr("cx", -22).attr("r", 9);
+      toggles.append("text").attr("x", -22).attr("y", 4).text(d => nodePrefix(d.data));
 
       highlightPath(panel);
 
