@@ -177,6 +177,23 @@
     .link.dimmed { stroke-width: .55; }
     .node [role=button] { cursor: pointer; }
     .node [role=button]:focus circle { stroke: black; stroke-width: 2; }
+
+    .features { margin-top: 4px; }
+    .features summary { cursor: pointer; font-weight: 650; }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .feature-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+    .feature-tools input { flex: 1; width: 120px; }
+    .feature-list {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(11em, 1fr)); gap: 2px 12px;
+      max-height: 14rem; overflow: auto; padding: 8px; margin: 0;
+      background: white; border: 1px solid black; border-radius: 5px;
+    }
+    .feature-list label { display: flex; gap: 6px; align-items: baseline; margin: 0; font-weight: 400; overflow-wrap: anywhere; }
+    .feature-list label input { flex: none; width: auto; padding: 0; }
+    .feature-list label[hidden] { display: none; }
+    .feature-list .implied { font-style: italic; }
+    .feature-list .implied::after { content: " · implied"; font-size: 12px; }
+    .feature-list .default-toggle { grid-column: 1 / -1; font-weight: 650; border-bottom: 1px solid black; padding-bottom: 4px; margin-bottom: 4px; }
   </style>
 </head>
 
@@ -187,6 +204,7 @@
     <p>
       Hover over a point to see its crate name and version. Underlined names indicate shared dependency versions.
       Shaded points and dashed links indicate optional dependencies. Click a point for details below its graph. Use + or − to expand or collapse its branch.
+      Open “Root features” under a search bar to turn the root crate’s features on or off; the tree and comparison update to match.
     </p>
 
     <div id="search-bars" role="group" aria-label="Crate search"></div>
@@ -206,6 +224,16 @@
           <button type="submit">Load</button>
         </form>
         <small class="status" role="status"></small>
+        <details class="features" hidden>
+          <summary>Root features</summary>
+          <div class="feature-tools">
+            <input type="search" placeholder="Filter features" aria-label="Filter features" spellcheck="false">
+            <button type="button" class="feature-reset">Reset to defaults</button>
+          </div>
+          <fieldset class="feature-list">
+            <legend class="visually-hidden"></legend>
+          </fieldset>
+        </details>
       </div>
   </template>
 
@@ -228,6 +256,14 @@
 
     const jsonCache = new Map();
     const summary = document.querySelector("#summary");
+
+    // Feature resolution lives in an ES module; load it once for both panels.
+    const resolver = import("./js/resolve.js");
+    // Crate name -> parsed node file, shared by every resolveTree call.
+    const crateFiles = new Map();
+    const loadCrateFile = name => loadJson(`data/nodes/${encodeURIComponent(name)}.json`);
+    const crateOf = id => id.slice(0, id.lastIndexOf("@"));
+    const versionOf = id => id.slice(id.lastIndexOf("@") + 1);
 
     function loadJson(path) {
       // Cache the promise so both panels can share an in-flight request.
@@ -349,9 +385,29 @@
         details: section.querySelector(".details"),
         root: null,
         dependencies: new Set(),
+        enabled: {},
         shared: new Set(),
-        requestId: 0
+        requestId: 0,
+        featureMenu: controls.querySelector(".features"),
+        featureList: controls.querySelector(".feature-list"),
+        featureFilter: controls.querySelector(".feature-tools input"),
+        rootNode: null,
+        defaultTree: null
       };
+
+      panel.featureList.querySelector("legend").textContent =
+        (side === "left" ? "Left" : "Right") + " root crate features";
+      panel.featureList.addEventListener("change", () => applyFeatures(panel));
+      controls.querySelector(".feature-reset").onclick = () => {
+        for (const box of panel.featureList.querySelectorAll("input")) box.checked = box.value === "default";
+        applyFeatures(panel);
+      };
+      panel.featureFilter.addEventListener("input", () => {
+        const query = panel.featureFilter.value.trim().toLowerCase();
+        for (const label of panel.featureList.querySelectorAll("label:not(.default-toggle)")) {
+          label.hidden = !label.querySelector("input").value.toLowerCase().includes(query);
+        }
+      });
 
       panel.details.querySelector("button").onclick = () => closeDetails(panel);
       panel.details.onkeydown = event => {
@@ -375,7 +431,13 @@
       closeDetails(panel, false);
       panel.activeNode = null;
       panel.root = null;
+      panel.rootNode = null;
+      panel.defaultTree = null;
+      panel.enabled = {};
       panel.dependencies.clear();
+      panel.featureMenu.hidden = true;
+      panel.featureList.querySelectorAll("label").forEach(label => label.remove());
+      panel.featureFilter.value = "";
       panel.chart.querySelector("svg").replaceChildren();
       panel.status.textContent = "Loading…";
       updateComparison();
@@ -386,21 +448,136 @@
       }
 
       try {
-        const { root, closure } = await loadJson(`data/roots/${name}.json`);
+        const { root, closure, enabled } = await loadJson(`data/roots/${name}.json`);
 
         // The user may have loaded another crate while this request was running.
         if (panel.requestId !== requestId) return;
 
-        panel.dependencies = new Set(closure);
-        panel.dependencies.delete(root);
-        panel.root = { id: root };
-        panel.status.textContent = `${panel.dependencies.size} dependency versions`;
+        panel.defaultTree = { closure, enabled: enabled ?? {} };
+        showTree(panel, root, panel.defaultTree);
 
-        updateComparison();
+        // The feature menu is extra: the default tree is already drawn if it fails.
+        try {
+          const file = await loadCrateFile(crateOf(root));
+          if (panel.requestId !== requestId) return;
+          crateFiles.set(crateOf(root), file);
+          panel.rootNode = file.versions?.[versionOf(root)] ?? null;
+          await buildFeatureMenu(panel);
+        } catch (error) {
+          console.error(error);
+        }
       } catch (error) {
         if (panel.requestId === requestId) {
           panel.status.textContent =
             `Could not load ${name}. Check the crate name and data folder.`;
+          console.error(error);
+        }
+      }
+    }
+
+    // Draw a resolved tree: `closure` and `enabled` have the shapes of a root file.
+    function showTree(panel, rootId, { closure, enabled }) {
+      panel.dependencies = new Set(closure);
+      panel.dependencies.delete(rootId);
+      panel.enabled = enabled;
+      panel.root = { id: rootId };
+      panel.statusText = `${panel.dependencies.size} dependency versions` +
+        (enabled === panel.defaultTree?.enabled ? "" : " with the selected features");
+      panel.status.textContent = panel.statusText;
+      updateComparison();
+    }
+
+    // Feature names a user can turn on, as with `cargo build --features`:
+    // the [features] table, plus optional dependencies that act as implicit features.
+    function rootFeatureNames(node) {
+      const table = node.features ?? {};
+      const names = new Set(Object.keys(table));
+      const viaDepSyntax = new Set(Object.values(table).flat()
+        .filter(entry => entry.startsWith("dep:")).map(entry => entry.slice(4)));
+      for (const edge of node.deps ?? []) {
+        const name = edge.rename ?? edge.name;
+        if (edge.kind !== "dev" && edge.optional && !viaDepSyntax.has(name)) names.add(name);
+      }
+      names.delete("default");
+      return [...names].sort();
+    }
+
+    async function buildFeatureMenu(panel) {
+      const names = rootFeatureNames(panel.rootNode);
+      const hasDefault = Object.hasOwn(panel.rootNode.features ?? {}, "default");
+      if (!names.length && !hasDefault) return;
+
+      function checkbox(value, text, checked) {
+        const label = document.createElement("label");
+        const box = document.createElement("input");
+        box.type = "checkbox";
+        box.value = value;
+        box.checked = checked;
+        const span = document.createElement("span");
+        span.textContent = text;
+        label.append(box, span);
+        return label;
+      }
+
+      const defaults = checkbox("default", "default features", true);
+      defaults.className = "default-toggle";
+      const defaultList = panel.rootNode.features?.default ?? [];
+      defaults.title = defaultList.length ? "default = " + defaultList.join(", ") : "No default features";
+      panel.featureList.append(defaults, ...names.map(name => checkbox(name, name, false)));
+      panel.featureMenu.hidden = false;
+      await markImplied(panel);
+    }
+
+    function selectedFeatures(panel) {
+      const boxes = [...panel.featureList.querySelectorAll("input")];
+      return {
+        defaultFeatures: boxes.find(box => box.value === "default")?.checked ?? true,
+        features: boxes.filter(box => box.checked && box.value !== "default").map(box => box.value)
+      };
+    }
+
+    // Features on the root depend only on the root's own table, so this needs no other files.
+    async function markImplied(panel) {
+      const { resolveFeatures } = await resolver;
+      const rootId = panel.root.id;
+      const result = resolveFeatures(rootId, id => id === rootId ? panel.rootNode : undefined,
+        selectedFeatures(panel));
+      const on = new Set([...(result.features[rootId] ?? []), ...(result.enabled[rootId] ?? [])]);
+      let count = 0;
+      for (const box of panel.featureList.querySelectorAll("label:not(.default-toggle) input")) {
+        const implied = !box.checked && on.has(box.value);
+        box.closest("label").classList.toggle("implied", implied);
+        if (box.checked || implied) count++;
+      }
+      panel.featureMenu.querySelector("summary").textContent =
+        `Root features (${count} of ${rootFeatureNames(panel.rootNode).length} on)`;
+    }
+
+    async function applyFeatures(panel) {
+      if (!panel.root || !panel.rootNode) return;
+      const rootId = panel.root.id;
+      const requestId = ++panel.requestId;
+      const options = selectedFeatures(panel);
+
+      closeDetails(panel, false);
+      panel.activeNode = null;
+      await markImplied(panel);
+      if (panel.requestId !== requestId) return;
+
+      if (options.defaultFeatures && !options.features.length) {
+        showTree(panel, rootId, panel.defaultTree);
+        return;
+      }
+
+      panel.status.textContent = "Resolving features…";
+      try {
+        const { resolveTree } = await resolver;
+        const tree = await resolveTree(rootId, loadCrateFile, options, crateFiles);
+        if (panel.requestId !== requestId) return;
+        showTree(panel, rootId, tree);
+      } catch (error) {
+        if (panel.requestId === requestId) {
+          panel.status.textContent = "Could not resolve these features.";
           console.error(error);
         }
       }
@@ -430,9 +607,11 @@
 
     // Node files tell us which direct children to draw when a crate is opened.
     async function loadChildren(panel, node) {
-      const [name, version] = node.id.split("@");
-      const file = await loadJson(`data/nodes/${name}.json`);
-      const dependencies = file.versions?.[version]?.deps ?? [];
+      const { isActive } = await resolver;
+      const file = await loadCrateFile(crateOf(node.id));
+      const dependencies = file.versions?.[versionOf(node.id)]?.deps ?? [];
+      // Optional dependencies count only where this tree's features turn them on.
+      const enabledNames = new Set(panel.enabled[node.id] ?? []);
 
       // A shared crate can appear on different branches. Within one branch,
       // skip ancestors so expanding a dependency can never create a cycle.
@@ -445,7 +624,8 @@
       const children = new Map();
 
       for (const dep of dependencies) {
-        if (!panel.dependencies.has(dep.to) || ancestors.has(dep.to)) continue;
+        if (!isActive(dep, enabledNames) || !panel.dependencies.has(dep.to) ||
+            ancestors.has(dep.to)) continue;
 
         const existing = children.get(dep.to);
 
@@ -490,7 +670,7 @@
         node.children = children;
         node.limit = PAGE_SIZE;
         node.open = true;
-        panel.status.textContent = `${panel.dependencies.size} dependency versions`;
+        panel.status.textContent = panel.statusText;
       } catch (error) {
         if (panel.requestId === requestId) {
           panel.status.textContent = `Could not load ${node.id}. Click to retry.`;
