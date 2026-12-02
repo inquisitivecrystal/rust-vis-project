@@ -5,13 +5,15 @@ A visualization of Rust crate dependencies. Pick a crate and see its dependencie
 
 ## Data
 
-`data/` covers the 100,000 most-downloaded crates on crates.io, with GitHub metadata for their repositories. **[DATA_FORMAT.md](DATA_FORMAT.md)** documents every file and field.
+`data/` covers the 100,000 most-downloaded crates on crates.io, with GitHub metadata for their repositories. **[DATA_FORMAT.md](DATA_FORMAT.md)** documents every file and field. **[CHANGES.md](CHANGES.md)** lists format changes for code written against earlier versions.
 
 To draw the tree for a crate:
 1. Find it in `data/index.json`, or go straight to `data/roots/<crate>.json`.
 2. Load `nodes/<name>.json` for each node ID in the root file's `closure`.
-3. Build the tree by following each node's `deps` edges.
+3. Build the tree by following each node's active `deps` edges. Those are non-dev edges that are either not optional, or listed for that node in the root file's `enabled` (see [Trees](DATA_FORMAT.md#trees)). The tree covers all platforms, and each edge's `targets` says which platforms it applies to.
 4. For each node's `repo.key`, load `repos/<host>/<owner>.json` to get stars, last commit and archived status.
+
+The root files describe each crate built with its default features. To show a tree with other features, `js/resolve.js` resolves any feature selection in the browser (see [Other feature selections](DATA_FORMAT.md#other-feature-selections)).
 
 ## Scripts
 
@@ -36,6 +38,8 @@ Reads crates, versions and dependencies from Postgres. It resolves each dependen
 | `--out DIR` | `data` | Output directory. |
 | `--db NAME` | `$PGDATABASE` or `$USER` | Postgres database. |
 | `--pretty` | off | Indent the JSON in roots and nodes (larger files). |
+
+To check `js/resolve.js` against the data (Node 18+), run `node js/check_resolver.mjs`. It resolves every root with default features and compares the result with the root files. With `--root NAME --features a,b [--no-default-features]`, it prints that tree's crates instead, for comparing with `cargo tree -e normal,build --target all`.
 
 ### 2. `fetch_github.py`: GitHub → `repos.json`
 

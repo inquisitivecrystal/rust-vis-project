@@ -7,20 +7,21 @@ requirement to the highest non-yanked version that satisfies it (Cargo semver
 rules). Each node ("name@version") is stored once, shared by all roots:
 
   <out>/nodes/<crate>.json    {name, crate: {...}, versions: {num: node}}; a
-                              node's "deps" is its edge list, or null if no
-                              root expanded it
-  <out>/roots/<crate>.json    {root, closure: [ids]}
+                              node's "deps"/"features" are null if it was not
+                              expanded
+  <out>/roots/<crate>.json    {root, generated, closure: [ids], enabled}
   <out>/index.json            list of available roots
   <out>/repos.json            repository entries keyed by "host:path"; existing
                               fetched data (e.g. from GitHub) is preserved
 
-Expansion: required, default-on optional, and build dependencies are followed
-recursively; those nodes form a root's "closure" and always have deps.
-Optional (off by default) and dev targets of closure nodes ("stubs") are in
-the node store but not part of that root's tree; they are not listed in the
-root file, since they are exactly the edge targets of closure nodes that are
-not themselves in the closure.
-(Following optional edges recursively pulls in thousands of crates.)
+Trees: each root's features are resolved the way Cargo does it (default
+features, plus every feature parents turn on for their dependencies, unified
+per crate version). The resulting tree is the root's "closure"; the root file
+also lists, per node, which optional dependencies are turned on ("enabled").
+Every version reachable through any non-dev edge is also expanded and written
+with its feature table ("features"), so a viewer can resolve any other choice
+of root features itself. Dev-dependency targets are written as nodes with
+deps/features null unless reachable otherwise.
 
 Standard library only; talks to Postgres through `psql`.
 
@@ -269,7 +270,6 @@ def analyze_features(features, optional_dep_names):
 # Data loading with caches
 
 KIND_NAMES = {0: "normal", 1: "build", 2: "dev"}
-EXPAND = {"required", "default", "build"}  # categories followed recursively
 CHUNK = 5000  # ids per query (keeps psql command lines small)
 
 
@@ -414,8 +414,11 @@ def build_node(store, vid, repos):
             "crates_io": f"https://crates.io/crates/{c['name']}/{v['num']}",
         },
         "repo": repo,
+        "features": None,  # feature table ([features] in Cargo.toml) once expanded
         "deps": None,
         "_targets": [],   # internal: [(target vid, category)], not written
+        "_rows": [],      # internal: raw dep rows for feature resolution
+        "_features": {},  # internal: this version's feature table
     }
 
 
@@ -434,7 +437,7 @@ def expand(store, vids, nodes, repos):
         rows = store.version_deps[vid]
         opt_names = {d["rename"] or d["name"] for d in rows if d["optional"]}
         default_on, enabled_by = analyze_features(info["features"] or {}, opt_names)
-        edges, merged, targets = [], {}, []
+        edges, merged, targets, raw = [], {}, [], []
         for d in rows:
             dep_name = d["rename"] or d["name"]
             kind = KIND_NAMES.get(d["kind"], str(d["kind"]))
@@ -449,6 +452,11 @@ def expand(store, vids, nodes, repos):
             else:
                 category = "optional"
             target = resolved[id(d)]
+            # cfg(any()) is never true; crates use it to pin versions of
+            # related crates without depending on them. Never follow it.
+            live_target = None if (d["target"] or "").replace(" ", "") == "cfg(any())" else target
+            raw.append((dep_name, kind, d["optional"], d["default_features"],
+                        tuple(d["features"] or ()), live_target))
             edge = {
                 "to": node_id(store, target) if target else None,
                 "name": d["name"],
@@ -487,34 +495,146 @@ def expand(store, vids, nodes, repos):
             targets.append((target, category))
         nodes[vid]["deps"] = edges
         nodes[vid]["_targets"] = targets
+        nodes[vid]["_rows"] = raw
+        nodes[vid]["_features"] = info["features"] or {}
+        nodes[vid]["features"] = dict(sorted((info["features"] or {}).items()))
 
 
-def expand_all(store, root_vids, nodes, repos):
-    """Expand every node reachable from any root via EXPAND edges, in rounds."""
-    store.load_versions(root_vids)
-    store.load_crates([store.version_info[v]["crate_id"] for v in root_vids])
-    for v in root_vids:
-        if v not in nodes:
-            nodes[v] = build_node(store, v, repos)
-    frontier, rnd = list(root_vids), 0
+def resolve_features(root_vid, nodes, feats_out=None, root_features=(), root_default=True):
+    """Cargo-style feature resolution for one root.
+
+    Starts from the root with its default features and unifies features per
+    crate version across the tree: a parent's `features` / `default-features`
+    on an edge, "dep:x", "x/feat", "x?/feat" and implicit optional-dep
+    features. Dev-dependencies are not followed. Platform conditions are
+    ignored (all targets count), except cfg(any()), which is never true.
+
+    root_features / root_default select the root's features (like
+    `cargo build --features ... [--no-default-features]`).
+    If feats_out is a dict, it is filled with {vid: set of features on}.
+
+    Returns (included vids, {vid: set of enabled optional dep names},
+    vids reached that are not expanded yet).
+    """
+    included, missing = set(), set()
+    feats_on, deps_on, weak_pending = {}, {}, {}
+    work = [("crate", root_vid, root_default, tuple(root_features))]
+
+    def rows(vid):
+        return nodes[vid]["_rows"]
+
+    def feat_on_dep(vid, x, y):
+        for name, kind, _, _, _, t in rows(vid):
+            if name == x and kind != "dev" and t:
+                work.append(("feat", t, y))
+
+    while work:
+        task = work.pop()
+        kind, vid = task[0], task[1]
+        if nodes[vid]["deps"] is None:
+            included.add(vid)
+            missing.add(vid)
+            continue
+        if kind == "crate":
+            _, _, default, fs = task
+            if vid not in included:
+                included.add(vid)
+                for _, k, opt, dflt, dfs, t in rows(vid):
+                    if not opt and k != "dev" and t:
+                        work.append(("crate", t, dflt, dfs))
+            if default:
+                work.append(("feat", vid, "default"))
+            for f in fs:
+                work.append(("feat", vid, f))
+        elif kind == "feat":
+            f = task[2]
+            on = feats_on.setdefault(vid, set())
+            if f in on:
+                continue
+            on.add(f)
+            table = nodes[vid]["_features"]
+            if f in table:
+                for e in table[f]:
+                    if e.startswith("dep:"):
+                        work.append(("dep", vid, e[4:]))
+                    elif "/" in e:
+                        x, y = e.split("/", 1)
+                        if x.endswith("?"):
+                            x = x[:-1]
+                            active = x in deps_on.get(vid, ()) or any(
+                                n == x and not o and k != "dev"
+                                for n, k, o, _, _, _ in rows(vid))
+                            if active:
+                                feat_on_dep(vid, x, y)
+                            else:
+                                weak_pending.setdefault((vid, x), set()).add(y)
+                        else:
+                            work.append(("dep", vid, x))
+                            feat_on_dep(vid, x, y)
+                    else:
+                        work.append(("feat", vid, e))
+            else:
+                # Implicit feature of an optional dependency (unless the
+                # crate uses "dep:" syntax for it anywhere).
+                dep_syntax = nodes[vid].setdefault("_dep_syntax", {
+                    e[4:] for vals in table.values() for e in vals if e.startswith("dep:")})
+                if f not in dep_syntax and any(n == f and o and k != "dev"
+                                               for n, k, o, _, _, _ in rows(vid)):
+                    work.append(("dep", vid, f))
+        elif kind == "dep":
+            x = task[2]
+            on = deps_on.setdefault(vid, set())
+            if x in on:
+                continue
+            on.add(x)
+            for n, k, o, dflt, dfs, t in rows(vid):
+                if n == x and o and k != "dev" and t:
+                    work.append(("crate", t, dflt, dfs))
+            for y in weak_pending.pop((vid, x), ()):
+                feat_on_dep(vid, x, y)
+
+    enabled = {}
+    for vid, names in deps_on.items():
+        opt = {n for n, k, o, _, _, _ in rows(vid) if o and k != "dev"}
+        names = names & opt
+        if names and vid in included:
+            enabled[vid] = names
+    if feats_out is not None:
+        feats_out.update({v: f for v, f in feats_on.items() if v in included})
+    return included, enabled, missing
+
+
+def expand_reachable(store, root_vids, nodes, repos):
+    """Expand every version reachable from a root through live non-dev edges.
+
+    That is every version some choice of root features could pull in, so a
+    viewer can resolve any feature selection from the written data. Returns
+    the reachable set.
+    """
+    reach, frontier, rnd = set(root_vids), list(root_vids), 0
     while frontier:
         rnd += 1
-        expand(store, frontier, nodes, repos)
-        nxt = {t for v in frontier for t, cat in nodes[v]["_targets"]
-               if cat in EXPAND and nodes[t]["deps"] is None}
-        print(f"  round {rnd}: expanded {len(frontier)}, store {len(nodes)} nodes, "
-              f"next {len(nxt)}", file=sys.stderr)
-        frontier = list(nxt)
+        expand(store, [v for v in frontier if nodes[v]["deps"] is None], nodes, repos)
+        nxt = []
+        for v in frontier:
+            for _, k, _, _, _, t in nodes[v]["_rows"]:
+                if t and k != "dev" and t not in reach:
+                    reach.add(t)
+                    nxt.append(t)
+        print(f"  reachable round {rnd}: {len(reach)} versions", file=sys.stderr)
+        frontier = nxt
+    return reach
 
 
-def closure_of(root_vid, nodes):
-    """Nodes reached from the root through EXPAND edges, in BFS order."""
+def tree_order(root_vid, nodes, enabled):
+    """Closure in BFS order over active edges (non-dev; optional if enabled)."""
     seen, order, frontier = {root_vid}, [root_vid], [root_vid]
     while frontier:
         nxt = []
         for vid in frontier:
-            for t, cat in nodes[vid]["_targets"]:
-                if cat in EXPAND and t not in seen:
+            on = enabled.get(vid, ())
+            for n, k, o, _, _, t in nodes[vid]["_rows"]:
+                if t and k != "dev" and (not o or n in on) and t not in seen:
                     seen.add(t)
                     order.append(t)
                     nxt.append(t)
@@ -522,7 +642,49 @@ def closure_of(root_vid, nodes):
     return order
 
 
+def resolve_all(store, root_vids, nodes, repos):
+    """Resolve every root, expanding newly reached versions in batches."""
+    store.load_versions(root_vids)
+    store.load_crates([store.version_info[v]["crate_id"] for v in root_vids])
+    for v in root_vids:
+        if v not in nodes:
+            nodes[v] = build_node(store, v, repos)
+    expand(store, [v for v in root_vids if nodes[v]["deps"] is None], nodes, repos)
+    results, pending, rnd = {}, list(root_vids), 0
+    while pending:
+        rnd += 1
+        need = set()
+        for r in pending:
+            included, enabled, missing = resolve_features(r, nodes)
+            results[r] = (included, enabled)
+            need |= missing
+            if missing:
+                results[r] = None
+        print(f"  round {rnd}: resolved {len(pending)} roots, "
+              f"{sum(1 for r in pending if results[r] is None)} incomplete, "
+              f"expanding {len(need)} versions (store {len(nodes)} nodes)",
+              file=sys.stderr)
+        if not need:
+            break
+        expand(store, sorted(need), nodes, repos)
+        pending = [r for r in pending if results[r] is None]
+    return results
+
+
 # --------------------------------------------------------------------------
+
+
+def prune_repos(repos, used):
+    """Keep only repos (and crate names) referenced by written nodes.
+
+    used: {repo key: set of crate names}. Fetched fields are kept.
+    """
+    out = {}
+    for key, entry in repos.items():
+        if key in used:
+            entry["crates"] = [c for c in entry.get("crates", []) if c in used[key]]
+            out[key] = entry
+    return out
 
 
 def write_json(path, obj, pretty):
@@ -575,16 +737,24 @@ def main():
 
     generated = datetime.now(timezone.utc).isoformat(timespec="seconds")
     nodes = {}   # vid -> node, shared across all roots
-    print(f"expanding {len(roots)} roots...", file=sys.stderr)
-    expand_all(store, [r[4] for r in roots], nodes, repos)
+    print(f"resolving {len(roots)} roots...", file=sys.stderr)
+    results = resolve_all(store, [r[4] for r in roots], nodes, repos)
+    print("expanding everything any feature selection can reach...", file=sys.stderr)
+    reach = expand_reachable(store, [r[4] for r in roots], nodes, repos)
+    keep = reach | {t for v in reach for t, _ in nodes[v]["_targets"]}  # + dev targets
     index = []
     for rank, cid, name, downloads, vid in roots:
-        closure = closure_of(vid, nodes)
-        stubs = {t for v in closure for t, _ in nodes[v]["_targets"]} - set(closure)
+        included, enabled = results[vid]
+        closure = tree_order(vid, nodes, enabled)
+        assert set(closure) == included, f"closure mismatch for {name}"
+        stubs = {t for v in closure for t, _ in nodes[v]["_targets"]} - included
+        assert included <= keep and stubs <= keep
         root = node_id(store, vid)
         write_json(os.path.join(out, "roots", f"{name}.json"), {
             "root": root, "generated": generated,
             "closure": [node_id(store, v) for v in closure],
+            "enabled": {node_id(store, v): sorted(enabled[v])
+                        for v in closure if v in enabled},
         }, args.pretty)
         index.append({"rank": rank, "name": name, "root": root,
                       "downloads": downloads, "file": f"roots/{name}.json",
@@ -596,20 +766,30 @@ def main():
     # One node file per crate, holding every version any root references.
     by_crate = {}
     for vid, node in nodes.items():
+        if vid not in keep:
+            continue  # not reachable from any root
         by_crate.setdefault(store.version_info[vid]["crate_id"], []).append(node)
     for crate_id, versions in by_crate.items():
         name = store.crates[crate_id]["name"]
         write_json(os.path.join(out, "nodes", f"{name}.json"), {
             "name": name,
             "crate": crate_meta(store, crate_id),
-            "versions": {n["version"]: {k: v for k, v in n.items() if k != "_targets"}
+            "versions": {n["version"]: {k: v for k, v in n.items()
+                                        if not k.startswith("_")}
                          for n in versions},
         }, args.pretty)
 
     write_json(os.path.join(out, "index.json"),
                {"generated": generated, "roots": index}, True)
+    used = {}
+    for vid in keep:
+        k = (nodes[vid]["repo"] or {}).get("key")
+        if k:
+            used.setdefault(k, set()).add(
+                store.crates[store.version_info[vid]["crate_id"]]["name"])
+    repos = prune_repos(repos, used)
     write_json(repos_path, dict(sorted(repos.items())), True)
-    print(f"wrote {len(index)} roots, {len(nodes)} nodes in {len(by_crate)} crate files",
+    print(f"wrote {len(index)} roots, {len(keep)} nodes in {len(by_crate)} crate files",
           file=sys.stderr)
 
 

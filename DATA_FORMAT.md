@@ -5,7 +5,7 @@ All data is in `data/` as JSON files encoded in UTF-8.
 ## Contents and sources
 
 - **Roots:** the 100,000 most-downloaded crates on crates.io, by all-time downloads. Each one is shown at its default version (the version crates.io shows on the crate's page).
-- **Nodes:** 172,747 crate versions. These are the roots, every version reachable from them (see [Trees](#trees)), and their optional and dev-dependency targets.
+- **Nodes:** 179,601 crate versions in 109,613 crates. These are the roots, every version that any choice of features could pull into their trees (see [Trees](#trees)), and their dev-dependency targets.
 - **crates.io data:** taken from the database dump of 2026-11-16 02:00 UTC.
 - **GitHub data:** fetched between 2026-11-25 and 2026-11-28. Each entry's `fetched_at` gives the exact time. Only GitHub repositories have this extra data.
 
@@ -27,9 +27,32 @@ data/
 
 ## Trees
 
-A root's tree is every node reachable from the root by following edges with category `required`, `default` or `build` (see [Edge categories](#edge-categories)). Those nodes form the root's **closure**. Every node in a closure has its edge list (`deps` is not `null`).
+A root's tree is what Cargo would compile for that crate with its default features, on any platform. Features are resolved the way Cargo does it: starting from the root's default features, and adding every feature a parent turns on for a dependency (`features`, `default_features`). Every crate version in the tree uses the combined set of features turned on for it anywhere in the tree.
 
-Edges with category `optional` or `dev` point to nodes that are in the node store but are not part of the tree. These are **stubs**: show them as leaves, or hide them. A stub's `deps` is `null` unless some other root's tree includes that node.
+An edge is **active** in a root's tree when all of these hold:
+- its `kind` is `normal` or `build` (not `dev`);
+- it isn't `optional`, or its dependency name is listed for its parent node in the root file's `enabled` (the dependency name is `rename` if present, otherwise `name`);
+- its `targets` isn't just `cfg(any())`. That condition is never true; crates use it to keep related crates' versions in step without actually depending on them.
+
+The nodes reached from the root through active edges form the root's **closure**, listed in the root file. Every node in a closure has its edge list (`deps` is not `null`). All other platform conditions count as true, so the tree covers every platform. Use `targets` to filter by platform.
+
+Inactive edges (dev-dependencies, and optional dependencies that aren't turned on) point to nodes that are in the node store but aren't part of this tree. These are **stubs**: show them as leaves, or hide them.
+
+### Other feature selections
+
+The root files describe the default build. To show the tree for a different choice of root features (for example tokio with `full`), resolve it in the viewer with [`js/resolve.js`](js/resolve.js):
+
+```js
+import { resolveTree } from "./js/resolve.js";
+const loadCrate = name => fetch(`data/nodes/${name}.json`).then(r => r.json());
+const tree = await resolveTree("tokio@1.54.1", loadCrate, { features: ["full"] });
+// tree.closure, tree.enabled: same shapes as in a root file
+// tree.features: {nodeId: [features on]};  tree.getNode(id): the node object
+```
+
+It takes `features` and `defaultFeatures` (like `cargo build --features ... --no-default-features`) and loads any crate files it needs. With the defaults, it returns exactly the root file's `closure` and `enabled`. Pass the same `Map` as the fourth argument on every call to reuse loaded files between calls.
+
+This works for any feature selection because every version reachable through a non-dev edge, under any combination of features, is in the node store with `deps` and `features` filled in. Only versions reached solely through dev-dependencies have `deps: null` and `features: null`.
 
 **Version resolution:** each edge's `to` is the highest version of the dependency that satisfies the edge's `req` under Cargo's semver rules. Yanked versions are skipped unless only yanked versions match. Pre-releases match only when the requirement names a pre-release. If nothing satisfies `req`, `to` is `null`; this is rare.
 
@@ -56,13 +79,12 @@ Edges with category `optional` or `dev` point to nodes that are in the node stor
 | `downloads` | All-time downloads of the crate, across all versions. |
 | `file` | Path of the root file, relative to `data/`. |
 | `num_closure` | Number of nodes in the tree, including the root. |
-| `num_stubs` | Number of distinct optional or dev targets of tree nodes that aren't in the tree themselves. |
+| `num_stubs` | Number of distinct targets of inactive edges from tree nodes that aren't in the tree themselves. |
 
 ## `roots/<crate>.json`
 
 ```json
-{"root": "tokio@1.54.1", "generated": "2026-11-28T07:17:57+00:00",
- "closure": ["tokio@1.54.1", "pin-project-lite@0.2.17"]}
+{"root": "rand@0.10.4", "generated": "2026-11-30T22:28:06+00:00", "closure": ["rand@0.10.4", "chacha20@0.10.2", "getrandom@0.4.3", "rand_core@0.10.1", "cfg-if@1.0.5", "cpufeatures@0.3.1", "libc@0.2.191", "r-efi@6.0.0"], "enabled": {"rand@0.10.4": ["chacha20", "getrandom"], "chacha20@0.10.2": ["rand_core"], "getrandom@0.4.3": ["rand_core"]}}
 ```
 
 | Field | Meaning |
@@ -70,6 +92,7 @@ Edges with category `optional` or `dev` point to nodes that are in the node stor
 | `root` | Node ID of the root. |
 | `generated` | When the file was built. |
 | `closure` | Node IDs in the tree in breadth-first order, starting with the root. To draw the tree, load the node files for the crates listed here. |
+| `enabled` | For each tree node that has optional dependencies turned on in this tree, the names of those dependencies. Nodes with none turned on are left out. See [Trees](#trees). |
 
 ## `nodes/<crate>.json`
 
@@ -111,7 +134,8 @@ Edges with category `optional` or `dev` point to nodes that are in the node stor
 | `version_downloads` | Downloads of this version. |
 | `links` | See below. |
 | `repo` | See below. |
-| `deps` | List of edges (see below), or `null` if this node is only ever a stub. |
+| `features` | Feature definitions, as in the `[features]` table of `Cargo.toml`: feature name → list of entries (`other-feature`, `dep:name`, `name/feature`, `name?/feature`). `null` if `deps` is `null`. |
+| `deps` | List of edges (see below), or `null` if this version is only reached through dev-dependencies. |
 
 `links` contains URLs ready to use as link targets:
 
@@ -153,15 +177,17 @@ Edges with category `optional` or `dev` point to nodes that are in the node stor
 
 ### Edge categories
 
-| `category` | Meaning | In the tree? |
-|---|---|---|
-| `required` | Normal dependency, always compiled. | yes |
-| `default` | Optional dependency turned on by this crate's default features. | yes |
-| `build` | Required dependency of the build script. | yes |
-| `optional` | Optional dependency not turned on by default features. | no (stub) |
-| `dev` | Dev-dependency, used only for tests, examples and benchmarks. | no (stub) |
+`category` describes the dependency from the dependent crate's own point of view. It's useful for coloring and labels. Whether an edge is part of a particular root's tree is decided by the root file's `enabled` (see [Trees](#trees)).
 
-Optional build dependencies are `default` or `optional` with `kind: "build"`. `default` follows the dependent crate's own default features. When a parent declares the crate with `default_features: false`, a `default` edge may not be compiled in that tree.
+| `category` | Meaning |
+|---|---|
+| `required` | Normal dependency, always compiled. |
+| `default` | Optional dependency turned on by the dependent crate's default features. |
+| `build` | Required dependency of the build script. |
+| `optional` | Optional dependency not turned on by default features. |
+| `dev` | Dev-dependency, used only for tests, examples and benchmarks. Never in a tree. |
+
+Optional build dependencies are `default` or `optional` with `kind: "build"`. A `default` edge is usually active, but not when a parent turns off the dependent crate's default features. An `optional` edge is active when a parent turns on a feature that needs it.
 
 ## `repos/<host>/<owner>.json`
 
