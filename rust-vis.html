@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rust crate comparison</title>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #F2F2F2;
+      color: black;
+      font: 16px system-ui, sans-serif;
+    }
+
+    main {
+      max-width: 1700px;
+      margin: auto;
+      padding: clamp(16px, 3vw, 48px);
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(28px, 4vw, 50px);
+      letter-spacing: -0.05em;
+    }
+
+    p {
+      line-height: 1.5;
+    }
+
+    /* Each panel gets half the page and scrolls independently. */
+    #search-bars,
+    #panels {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .panel {
+      min-width: 0;
+      overflow: hidden;
+      background: white;
+      border: 1px solid black;
+      border-radius: 12px;
+    }
+
+    #search-bars { margin-bottom: 14px; }
+    .search-controls { min-width: 0; }
+
+    .picker { position: relative; flex: 1; min-width: 0; }
+    .picker input { width: 100%; }
+    .suggestions {
+      position: absolute; top: 100%; left: 0; right: 0; z-index: 10;
+      max-height: 16rem; overflow: auto; background: white;
+      border: 1px solid black; border-radius: 5px;
+    }
+    .suggestions > div { padding: 6px 10px; overflow-wrap: anywhere; }
+    .suggestions [role="option"] { cursor: pointer; }
+    .suggestions [role="option"]:hover, .suggestions [aria-selected="true"] {
+      background: black; color: white;
+    }
+
+    form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 650;
+    }
+
+    input,
+    button {
+      padding: 6px 10px;
+      border: 1px solid black;
+      border-radius: 5px;
+      font: inherit;
+    }
+
+    input {
+      flex: 1;
+      min-width: 0;
+      width: 120px;
+    }
+
+    button {
+      background: black;
+      color: white;
+      cursor: pointer;
+    }
+
+    .status {
+      display: block;
+      min-height: 20px;
+      margin-top: 8px;
+      color: black;
+    }
+
+    .chart {
+      height: 62vh;
+      overflow: auto;
+    }
+
+    svg {
+      display: block;
+    }
+
+    .link {
+      fill: none;
+      stroke: black;
+    }
+
+    .link.optional {
+      stroke-dasharray: 4 3;
+    }
+
+    .node {
+      font: 12px system-ui, sans-serif;
+      text-anchor: middle;
+    }
+
+    .node rect {
+      fill: white;
+      stroke: black;
+    }
+
+    .node.optional rect {
+        fill: #cbd5e1;
+    }
+
+    .node.shared .card text { text-decoration: underline; }
+
+    .node[role="button"] {
+      cursor: pointer;
+    }
+
+    .node:focus rect {
+      stroke: black;
+      stroke-width: 3;
+    }
+     .panel-body > * { min-width: 0; }
+    .details { border-top: 1px solid black; padding: 18px; overflow-wrap: anywhere; }
+    .details h2 { margin-bottom: 6px; }
+    .details dl { display: grid; grid-template-columns: minmax(8em, 1fr) 1fr; gap: 10px; }
+    .details dt { color: black; }
+    .details dd { margin: 0; }
+    .details a { margin-right: 1em; color: black; }
+    :root { color-scheme: light; accent-color: black; }
+    input { background: white; color: black; }
+    :focus-visible { outline: 2px solid black; outline-offset: 2px; }
+    ::selection { background: black; color: white; }
+    .node.path-node .card rect { stroke: black; stroke-width: 2.5; }
+    .node.current-node .card rect { stroke: black; stroke-width: 4; }
+    .node.current-node .card text { font-weight: 700; }
+    .link.path-link { stroke: black; stroke-width: 3; }
+    .node.dimmed .card rect, .node.dimmed .branch-toggle rect { stroke-width: .6; }
+    .node.dimmed text { font-weight: 300; }
+    .node.dimmed:hover .card rect, .node.dimmed:focus-within .card rect { stroke-width: 1.5; }
+    .link.dimmed { stroke-width: .55; }
+    .node [role=button] { cursor: pointer; }
+    .node [role=button]:focus rect { stroke: black; stroke-width: 2; }
+  </style>
+</head>
+
+<body>
+  <main>
+    <h1>Compare Rust crates</h1>
+    <p id="summary" aria-live="polite"></p>
+    <p>
+      Underlined crate names are shared dependency versions. Dashed and highlighted blocks indicate
+      optional dependencies. Click a crate to see its details below its graph. Use + or − to expand or collapse its branch.
+    </p>
+
+    <div id="search-bars" role="group" aria-label="Crate search"></div>
+    <div id="panels"></div>
+  </main>
+
+  <!-- Both panels use the same markup but have their own input, status, and SVG. -->
+  <template id="search-template">
+      <div class="search-controls">
+        <label></label>
+        <form>
+          <div class="picker">
+            <input required spellcheck="false" autocomplete="off" role="combobox"
+              aria-autocomplete="list" aria-expanded="false">
+            <div class="suggestions" role="listbox" hidden></div>
+          </div>
+          <button type="submit">Load</button>
+        </form>
+        <small class="status" role="status"></small>
+      </div>
+  </template>
+
+  <template id="panel-template">
+    <section class="panel">
+      <div class="panel-body">
+        <div class="chart"><svg></svg></div>
+        <section class="details" hidden aria-label="Crate details">
+          <button type="button">Close details</button>
+          <h2></h2><div class="metadata" aria-live="polite"></div>
+        </section>
+      </div>
+    </section>
+  </template>
+
+  <script>
+    const PAGE_SIZE = 5;
+    const LEVEL_SPACING = 90;
+    const NODE_SPACING = 190;
+
+    const jsonCache = new Map();
+    const summary = document.querySelector("#summary");
+
+    function loadJson(path) {
+      // Cache the promise so both panels can share an in-flight request.
+      if (!jsonCache.has(path)) {
+        const request = d3.json(path).catch(error => {
+          jsonCache.delete(path);
+          throw error;
+        });
+
+        jsonCache.set(path, request);
+      }
+
+      return jsonCache.get(path);
+    }
+
+    function connectSuggestions(input, list, form) {
+      list.id = input.id + "-suggestions";
+      list.setAttribute("aria-label", "Crate suggestions");
+      input.setAttribute("aria-controls", list.id);
+      let active = -1;
+      let request = 0;
+
+      function close() {
+        request++;
+        active = -1;
+        list.hidden = true;
+        input.setAttribute("aria-expanded", "false");
+        input.removeAttribute("aria-activedescendant");
+      }
+
+      function choose(option) {
+        input.value = option.textContent;
+        form.requestSubmit();
+      }
+
+      async function show(query) {
+        const current = ++request;
+        active = -1;
+        input.removeAttribute("aria-activedescendant");
+        input.setAttribute("aria-expanded", "true");
+        list.hidden = false;
+        list.textContent = "Loading crates…";
+        try {
+          const {roots} = await loadJson("data/index.json");
+          if (current !== request) return;
+          const matches = [];
+          for (const crate of roots) {
+            if (crate.name.toLowerCase().includes(query)) matches.push(crate.name);
+            if (matches.length === 40) break;
+          }
+          list.replaceChildren();
+          for (const name of matches) {
+            const option = document.createElement("div");
+            option.id = list.id + "-" + list.childElementCount;
+            option.setAttribute("role", "option");
+            option.setAttribute("aria-selected", "false");
+            option.textContent = name;
+            list.append(option);
+          }
+          if (!matches.length) list.textContent = "No matching crates";
+          list.scrollTop = 0;
+        } catch {
+          if (current === request) list.textContent = "Could not load suggestions. Enter a crate name to load it.";
+        }
+      }
+
+      function open() { if (list.hidden) show(""); }
+      input.addEventListener("focus", open);
+      input.addEventListener("click", open);
+      input.addEventListener("input", () => show(input.value.trim().toLowerCase()));
+      input.addEventListener("blur", close);
+      form.addEventListener("submit", close);
+      list.addEventListener("mousedown", event => event.preventDefault());
+      list.addEventListener("click", event => {
+        const option = event.target.closest('[role="option"]');
+        if (option) choose(option);
+      });
+      input.addEventListener("keydown", event => {
+        if (event.key === "Escape") { close(); return; }
+        if (event.key === "Enter" && active >= 0) {
+          event.preventDefault();
+          choose(list.children[active]);
+          return;
+        }
+        if (!["ArrowDown", "ArrowUp"].includes(event.key)) return;
+        event.preventDefault();
+        if (list.hidden) { open(); return; }
+        const count = list.childElementCount;
+        if (!count) return;
+        if (active >= 0) list.children[active].setAttribute("aria-selected", "false");
+        active = event.key === "ArrowDown" ? (active + 1) % count
+          : (active <= 0 ? count - 1 : active - 1);
+        const option = list.children[active];
+        option.setAttribute("aria-selected", "true");
+        input.setAttribute("aria-activedescendant", option.id);
+        option.scrollIntoView({block: "nearest"});
+      });
+    }
+
+    function createPanel(side, initialCrate) {
+      const template = document.querySelector("#panel-template");
+      const section = template.content.firstElementChild.cloneNode(true);
+      const controls = document.querySelector("#search-template").content.firstElementChild.cloneNode(true);
+      const input = controls.querySelector("input");
+      section.id = "panel-" + side;
+
+      const label = controls.querySelector("label");
+
+      input.id = `crate-${side}`;
+      input.value = initialCrate;
+      connectSuggestions(input, controls.querySelector(".suggestions"), controls.querySelector("form"));
+      label.htmlFor = input.id;
+      label.textContent = side === "left" ? "Left crate" : "Right crate";
+
+      const panel = {
+        input,
+        chart: section.querySelector(".chart"),
+        status: controls.querySelector(".status"),
+        details: section.querySelector(".details"),
+        root: null,
+        dependencies: new Set(),
+        shared: new Set(),
+        requestId: 0
+      };
+
+      panel.details.querySelector("button").onclick = () => closeDetails(panel);
+      panel.details.onkeydown = event => {
+        if (event.key === "Escape") closeDetails(panel);
+      };
+      controls.querySelector("form").addEventListener("submit", event => {
+        event.preventDefault();
+        loadCrate(panel);
+      });
+
+      document.querySelector("#search-bars").append(controls);
+      document.querySelector("#panels").append(section);
+      return panel;
+    }
+
+    // Root files contain the complete set of dependency versions for comparison.
+    async function loadCrate(panel) {
+      const requestId = ++panel.requestId;
+      const name = panel.input.value.trim();
+
+      closeDetails(panel, false);
+      panel.activeNode = null;
+      panel.root = null;
+      panel.dependencies.clear();
+      panel.chart.querySelector("svg").replaceChildren();
+      panel.status.textContent = "Loading…";
+      updateComparison();
+
+      if (!/^[a-zA-Z0-9_-]+$/.test(name)) {
+        panel.status.textContent = "Enter a crate name using letters, numbers, hyphens, or underscores.";
+        return;
+      }
+
+      try {
+        const { root, closure } = await loadJson(`data/roots/${name}.json`);
+
+        // The user may have loaded another crate while this request was running.
+        if (panel.requestId !== requestId) return;
+
+        panel.dependencies = new Set(closure);
+        panel.dependencies.delete(root);
+        panel.root = { id: root };
+        panel.status.textContent = `${panel.dependencies.size} dependency versions`;
+
+        updateComparison();
+      } catch (error) {
+        if (panel.requestId === requestId) {
+          panel.status.textContent =
+            `Could not load ${name}. Check the crate name and data folder.`;
+          console.error(error);
+        }
+      }
+    }
+
+    function updateComparison() {
+      const [left, right] = panels;
+      const shared = new Set();
+
+      if (left.root && right.root) {
+        for (const id of left.dependencies) {
+          if (right.dependencies.has(id)) shared.add(id);
+        }
+
+        summary.textContent =
+          `${shared.size} shared dependency versions across ` +
+          `${left.root.id} and ${right.root.id}.`;
+      } else {
+        summary.textContent = "Load both crates to compare their dependency versions.";
+      }
+
+      for (const panel of panels) {
+        panel.shared = shared;
+        if (panel.root) renderTree(panel);
+      }
+    }
+
+    // Node files tell us which direct children to draw when a crate is opened.
+    async function loadChildren(panel, node) {
+      const [name, version] = node.id.split("@");
+      const file = await loadJson(`data/nodes/${name}.json`);
+      const dependencies = file.versions?.[version]?.deps ?? [];
+
+      // A shared crate can appear on different branches. Within one branch,
+      // skip ancestors so expanding a dependency can never create a cycle.
+      const ancestors = new Set();
+
+      for (let current = node; current; current = current.parent) {
+        ancestors.add(current.id);
+      }
+
+      const children = new Map();
+
+      for (const dep of dependencies) {
+        if (!panel.dependencies.has(dep.to) || ancestors.has(dep.to)) continue;
+
+        const existing = children.get(dep.to);
+
+        if (existing) {
+          // A required edge takes precedence if the same target appears twice.
+          if (dep.optional !== true) existing.optional = false;
+        } else {
+          children.set(dep.to, {
+            id: dep.to,
+            parent: node,
+            optional: dep.optional === true
+          });
+        }
+      }
+
+      return [...children.values()];
+    }
+
+    async function toggleNode(panel, node) {
+      if (node.busy) return;
+
+      if (node.more) {
+        node.parent.limit += PAGE_SIZE;
+        renderTree(panel, node.parent);
+        return;
+      }
+
+      if (node.children) {
+        node.open = !node.open;
+        renderTree(panel, node);
+        return;
+      }
+
+      const requestId = panel.requestId;
+      node.busy = true;
+      renderTree(panel);
+
+      try {
+        const children = await loadChildren(panel, node);
+        if (panel.requestId !== requestId) return;
+
+        node.children = children;
+        node.limit = PAGE_SIZE;
+        node.open = true;
+        panel.status.textContent = `${panel.dependencies.size} dependency versions`;
+      } catch (error) {
+        if (panel.requestId === requestId) {
+          panel.status.textContent = `Could not load ${node.id}. Click to retry.`;
+          console.error(error);
+        }
+      } finally {
+        node.busy = false;
+        if (panel.requestId === requestId) renderTree(panel, node);
+      }
+    }
+
+    // D3 calls this for each node to find the children currently on screen.
+    function visibleChildren(node) {
+      if (!node.open || !node.children) return [];
+
+      const visible = node.children.slice(0, node.limit);
+      const remaining = node.children.length - visible.length;
+
+      if (remaining > 0) {
+        visible.push({
+          id: `Show ${Math.min(remaining, PAGE_SIZE)} more (${remaining} left)`,
+          more: true,
+          parent: node
+        });
+      }
+
+      return visible;
+    }
+
+    function closeDetails(panel, restoreFocus = true) {
+      const previous = panel.selection;
+      panel.selection = null;
+      panel.details.hidden = true;
+      if (restoreFocus && previous) {
+        const card = d3.select(panel.chart).selectAll(".card")
+          .filter(d => d.data === previous.node).node();
+        card?.focus({preventScroll: true});
+      }
+    }
+
+    async function showDetails(panel, node) {
+      const selection = {node};
+      panel.selection = selection;
+      panel.details.hidden = false;
+      panel.details.scrollTop = 0;
+      panel.details.querySelector("h2").textContent = node.id;
+      panel.details.querySelector("button").focus();
+      const body = panel.details.querySelector(".metadata");
+      body.textContent = "Loading crate details…";
+      const [name, version] = node.id.split("@");
+      try {
+        const file = await loadJson("data/nodes/" + encodeURIComponent(name) + ".json");
+        if (panel.selection !== selection) return;
+        const release = file.versions?.[version] ?? {};
+        const crate = file.crate ?? {};
+        body.replaceChildren();
+        const description = document.createElement("p");
+        description.textContent = release.description ?? "";
+        const list = document.createElement("dl");
+        const count = value => value == null ? null : value.toLocaleString("en-US");
+        const fields = [
+          ["Downloads · all versions", count(crate.downloads)],
+          ["Downloads · this version", count(release.version_downloads)],
+          ["License", release.license],
+          ["Released", release.released?.slice(0, 10)],
+          ["Latest version in dataset", crate.latest_version],
+          ["Minimum Rust version", release.rust_version],
+          ["Rust edition", release.edition],
+          ["Yanked", release.yanked == null ? null : release.yanked ? "Yes" : "No"],
+          ["Direct dependency versions", Array.isArray(release.deps)
+            ? new Set(release.deps.map(dep => dep.to).filter(Boolean)).size : null]
+        ];
+        for (const [label, value] of fields) {
+          const term = document.createElement("dt");
+          const detail = document.createElement("dd");
+          term.textContent = label;
+          detail.textContent = value ?? "Unavailable";
+          list.append(term, detail);
+        }
+        body.append(description, list);
+        for (const [key, label] of Object.entries({
+          repository: "Repository", documentation: "Documentation", crates_io: "crates.io"
+        })) {
+          const url = release.links?.[key];
+          if (!url || !/^https?:\/\//i.test(url)) continue;
+          const link = document.createElement("a");
+          link.href = url;
+          link.textContent = label;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          body.append(link);
+        }
+      } catch {
+        if (panel.selection === selection) body.textContent = "Could not load details for " + node.id + ".";
+      }
+    }
+
+    function nodePrefix(node) {
+      if (node.more) return "";
+      if (node.busy) return "… ";
+      if (node.children?.length === 0) return "";
+      return node.open ? "− " : "+ ";
+    }
+
+    function highlightPath(panel) {
+      const path = new Set();
+      for (let node = panel.activeNode; node; node = node.parent) path.add(node);
+      const tree = d3.select(panel.chart);
+      tree.selectAll("g.node")
+        .classed("current-node", node => node.data === panel.activeNode)
+        .classed("path-node", node => path.has(node.data))
+        .classed("dimmed", node => path.size > 0 && !path.has(node.data));
+      tree.selectAll(".link")
+        .classed("path-link", edge => path.has(edge.target.data))
+        .classed("dimmed", edge => path.size > 0 && !path.has(edge.target.data));
+    }
+
+    function renderTree(panel, anchor) {
+      const root = d3.hierarchy(panel.root, visibleChildren);
+      const layout = d3.tree().nodeSize([NODE_SPACING, LEVEL_SPACING]);
+      layout(root);
+
+      const nodes = root.descendants();
+      const [left, right] = d3.extent(nodes, node => node.x);
+      const width = Math.max(panel.chart.clientWidth, right - left + 200);
+      const height = root.height * LEVEL_SPACING + 100;
+      const viewLeft = (left + right - width) / 2;
+
+      const svg = d3.select(panel.chart)
+        .select("svg")
+        .attr("width", width)
+        .attr("height", height)
+        .attr("viewBox", [viewLeft, -45, width, height]);
+
+      svg.selectAll("*").remove();
+
+      // Draw links first so they sit behind the node cards.
+      const linkShape = d3.linkVertical()
+        .x(node => node.x)
+        .y(node => node.y);
+
+      svg.selectAll("path")
+        .data(root.links())
+        .join("path")
+        .attr("class", "link")
+        .classed("optional", link => link.target.data.optional === true)
+        .attr("d", linkShape);
+
+      const groups = svg.selectAll("g.node")
+        .data(nodes)
+        .join("g")
+        .attr("class", "node")
+        .classed("shared", node => panel.shared.has(node.data.id))
+        .classed("optional", node => node.data.optional === true)
+        .attr("transform", node => `translate(${node.x}, ${node.y})`);
+
+      function button(selection, action, label) {
+        function activate(item) {
+          panel.activeNode = item.more ? item.parent : item;
+          highlightPath(panel);
+          action(item);
+        }
+        return selection.attr("role", "button").attr("tabindex", 0).attr("aria-label", label)
+          .on("click", (_, d) => activate(d.data))
+          .on("keydown", (event, d) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              activate(d.data);
+            }
+          });
+      }
+
+      const cards = button(groups.append("g").attr("class", "card"),
+        item => item.more ? toggleNode(panel, item) : showDetails(panel, item),
+        d => d.data.more ? d.data.id : "Details for " + d.data.id);
+      cards.append("title").text(d => d.data.id);
+      cards.append("rect").attr("x", -87).attr("y", -19).attr("width", 174)
+        .attr("height", 38).attr("rx", 7);
+      cards.append("text").attr("x", d => d.data.more ? 0 : 12).attr("y", 4)
+        .each(function (d) {
+          const id = d.data.id;
+          this.textContent = id;
+          let length = id.length;
+          while (this.getComputedTextLength() > 136 && length > 1)
+            this.textContent = id.slice(0, --length) + "…";
+        });
+
+      const toggles = button(groups.filter(d => !d.data.more && d.data.children?.length !== 0)
+        .append("g").attr("class", "branch-toggle"), item => toggleNode(panel, item),
+        d => (d.data.open ? "Collapse " : "Expand ") + d.data.id)
+        .attr("aria-expanded", d => Boolean(d.data.open));
+      toggles.append("rect").attr("x", -86).attr("y", -18).attr("width", 29)
+        .attr("height", 36).attr("rx", 6);
+      toggles.append("text").attr("x", -72).attr("y", 4).text(d => nodePrefix(d.data));
+
+      highlightPath(panel);
+
+      // Keep the clicked node in view when expanding a branch changes the layout.
+      if (anchor) {
+        const selected = groups.filter(node => node.data === anchor);
+
+        if (!selected.empty()) {
+          const x = selected.datum().x - viewLeft;
+          panel.chart.scrollLeft = x - panel.chart.clientWidth / 2;
+          (selected.select(".branch-toggle").node() ?? selected.select(".card").node()).focus({ preventScroll: true });
+        }
+      }
+    }
+
+    // Change these names to choose the crates shown when the page opens.
+    const panels = [
+      createPanel("left", "chidori-debugger"),
+      createPanel("right", "serde")
+    ];
+
+    panels.forEach(loadCrate);
+  </script>
+
+</body>
+</html>
