@@ -84,3 +84,11 @@ Splits `data/repos.json` into `data/repos/<host>/<owner>.json`, the per-owner fi
 |---|---|---|
 | `--repos PATH` | `data/repos.json` | Input file. |
 | `--out DIR` | `data` | Output directory (writes `<DIR>/repos/`). |
+
+### License categories: ScanCode → `licenses/`
+
+```
+python3 scripts/fetch_scancode_licenses.py [INDEX_JSON]
+```
+
+Downloads the [ScanCode LicenseDB](https://scancode-licensedb.aboutcode.org) index (or reads a local copy) and writes `licenses/scancode-categories.json`: lowercased SPDX identifier → ScanCode license key and category (Permissive, Copyleft, Non-Commercial, …). The viewer colors points by these categories. `js/licenses.js` splits each version's `license` expression into its licenses and looks each one up. Unlike `data/`, this file is checked in, since it's small and doesn't depend on the crates.io dump.

@@ -207,6 +207,9 @@
     .ramp-tick:first-of-type { transform: none; }
     .ramp-tick:last-of-type { transform: translateX(-100%); }
     .swatch { display: flex; gap: 6px; align-items: center; }
+    .license-key { display: grid; grid-template-columns: repeat(auto-fill, minmax(13em, 1fr)); gap: 4px 20px; max-width: 760px; }
+    .license-key .rare { color: #555; }
+    .slice { stroke: white; stroke-width: 0.8; }
     .swatch::before { content: ""; width: 12px; height: 12px; border: 1px solid black; border-radius: 50%; background: var(--fill); }
     .feature-list .default-toggle { grid-column: 1 / -1; font-weight: 650; border-bottom: 1px solid black; padding-bottom: 4px; margin-bottom: 4px; }
   </style>
@@ -226,6 +229,7 @@
       <fieldset class="color-mode">
         <legend>Color points by</legend>
         <label><input type="radio" name="color-mode" value="activity" checked> Last repository commit</label>
+        <label><input type="radio" name="color-mode" value="license"> License category</label>
       </fieldset>
       <div class="color-legend" aria-live="polite"></div>
     </div>
@@ -289,6 +293,7 @@
 
     // Feature resolution lives in an ES module; load it once for both panels.
     const resolver = import("./js/resolve.js");
+    const licenseTools = import("./js/licenses.js");
     // Crate name -> parsed node file, shared by every resolveTree call.
     const crateFiles = new Map();
     const loadCrateFile = name => loadJson(`data/nodes/${encodeURIComponent(name)}.json`);
@@ -947,9 +952,22 @@
         d => d.data.more ? d.data.id : "Details for " + d.data.id);
       cards.append("title").text(d => d.data.more ? d.data.id : nodeTitle(d.data.id));
       const points = cards.filter(d => !d.data.more);
-      points.append("circle").attr("r", 8).style("fill", d => {
+      // A list of fills splits the dot into equal sections, clockwise from the
+      // top; the circle on top keeps the outline (and the highlight styles).
+      const sliceArc = d3.arc().innerRadius(0).outerRadius(8);
+      points.each(function (d) {
         const fill = nodeFill(d.data.id);
-        return fill === NO_DATA_FILL ? `url(#${noDataId})` : fill;
+        const point = d3.select(this);
+        if (Array.isArray(fill)) {
+          point.selectAll("path.slice")
+            .data(d3.pie().value(1).sort(null)(fill))
+            .join("path")
+            .attr("class", "slice")
+            .attr("d", sliceArc)
+            .style("fill", slice => slice.data);
+        }
+        point.append("circle").attr("r", 8).style("fill",
+          Array.isArray(fill) ? "none" : fill === NO_DATA_FILL ? `url(#${noDataId})` : fill);
       });
       // Hover label: the node ID, with the color mode's value on a second line.
       // Lines stack upward so the last one sits just above the dot.
@@ -1106,8 +1124,84 @@
           row.append(ramp, ...swatches);
           container.append(caption, row);
         }
+      },
+
+      license: {
+        cache: new Map(),
+        async load(id) {
+          const [{ licenseTerms, licenseJoiner, licenseCategory }, file, lookup] = await Promise.all([
+            licenseTools, loadCrateFile(crateOf(id)), loadJson("licenses/scancode-categories.json")
+          ]);
+          const text = file.versions?.[versionOf(id)]?.license?.replace(/\s+/g, " ").trim();
+          const terms = licenseTerms(text).map(term => ({
+            ...term, category: licenseCategory(term.id, lookup.licenses)
+          }));
+          return terms.length ? { text, joiner: licenseJoiner(text), terms } : null;
+        },
+        // One color per license term; the dot is split into equal sections.
+        fill(info) {
+          if (!info) return NO_DATA_FILL;
+          const colors = info.terms.map(term => licenseColor(term.category));
+          return colors.length === 1 ? colors[0] : colors;
+        },
+        describe(info) {
+          return info ? `license ${COLOR_MODES.license.label(info)}` : "no license given";
+        },
+        label(info) {
+          if (!info) return "no license given";
+          const categories = [...new Set(info.terms.map(term => term.category))];
+          return `${info.text} (${categories.join(" / ")})`;
+        },
+        legend(container) {
+          const caption = document.createElement("div");
+          caption.className = "caption";
+          caption.textContent = "License category from the ScanCode LicenseDB. " +
+            "A license combining several (AND / OR) splits its point into one section per license.";
+          const key = document.createElement("div");
+          key.className = "license-key";
+          for (const { category, label, color, rare } of LICENSE_CATEGORIES) {
+            const swatch = document.createElement("span");
+            swatch.className = "swatch" + (rare ? " rare" : "");
+            swatch.style.setProperty("--fill", color);
+            swatch.textContent = label ?? category;
+            key.append(swatch);
+          }
+          const none = document.createElement("span");
+          none.className = "swatch";
+          none.style.setProperty("--fill", NO_DATA_CSS);
+          none.textContent = "No license given";
+          key.append(none);
+          container.append(caption, key);
+        }
       }
     };
+
+    // ScanCode categories (plus two of our own), most common in the data first.
+    // The first eight appear in the dataset and were checked with the dataviz
+    // validator to stay distinct, including for colorblind readers; the rest
+    // (marked rare) don't currently appear and share hue families with their
+    // relatives. The hover label always names the category as well.
+    const LICENSE_CATEGORIES = [
+      { category: "Permissive", color: "#2e9e4f" },
+      { category: "Copyleft", color: "#d99a00" },
+      { category: "Copyleft Limited", color: "#f9e07a" },
+      { category: "Public Domain", color: "#4cb8e0" },
+      { category: "Own license file", label: "Own license file (non-standard)", color: "#e2e2e2" },
+      { category: "Source-available", color: "#f28b82" },
+      { category: "Non-Commercial", color: "#7d4fc0" },
+      { category: "Unrecognized", label: "Unrecognized or unstated", color: "#5e5e5e" },
+      { category: "Commercial", color: "#b3202c", rare: true },
+      { category: "Proprietary Free", color: "#f3a6d0", rare: true },
+      { category: "Free Restricted", color: "#a0703f", rare: true },
+      { category: "Patent License", color: "#2f5fbf", rare: true },
+      { category: "CLA", label: "CLA (contributor agreement)", color: "#a3c4ec", rare: true }
+    ];
+    const LICENSE_COLORS = new Map(LICENSE_CATEGORIES.map(entry => [entry.category, entry.color]));
+    LICENSE_COLORS.set("Unstated License", LICENSE_COLORS.get("Unrecognized"));
+
+    function licenseColor(category) {
+      return LICENSE_COLORS.get(category) ?? LICENSE_COLORS.get("Unrecognized");
+    }
 
     let colorMode = "activity";
     const colorPending = new Set();

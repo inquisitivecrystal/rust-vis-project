@@ -1,0 +1,4186 @@
+{
+"source": "/private/tmp/claude-501/-Users-aris-Documents-code-class-cs177-final-rust-vis-project/e787e3ca-b7e9-4f32-9a76-476c39f6ab3c/scratchpad/scancode/index.json",
+"generated": "2026-12-06T05:06:16+00:00",
+"licenses": {
+"0bsd": {
+"spdx": "0BSD",
+"key": "bsd-zero",
+"category": "Permissive"
+},
+"389-exception": {
+"spdx": "389-exception",
+"key": "389-exception",
+"category": "Copyleft Limited"
+},
+"3d-slicer-1.0": {
+"spdx": "3D-Slicer-1.0",
+"key": "3dslicer-1.0",
+"category": "Permissive"
+},
+"aal": {
+"spdx": "AAL",
+"key": "attribution",
+"category": "Permissive"
+},
+"abstyles": {
+"spdx": "Abstyles",
+"key": "abstyles",
+"category": "Permissive"
+},
+"adacore-doc": {
+"spdx": "AdaCore-doc",
+"key": "adacore-doc",
+"category": "Permissive"
+},
+"adobe-2006": {
+"spdx": "Adobe-2006",
+"key": "adobe-scl",
+"category": "Permissive"
+},
+"adobe-display-postscript": {
+"spdx": "Adobe-Display-PostScript",
+"key": "x11-adobe",
+"category": "Permissive"
+},
+"adobe-glyph": {
+"spdx": "Adobe-Glyph",
+"key": "adobe-glyph",
+"category": "Permissive"
+},
+"adobe-utopia": {
+"spdx": "Adobe-Utopia",
+"key": "adobe-utopia",
+"category": "Permissive"
+},
+"adsl": {
+"spdx": "ADSL",
+"key": "adsl",
+"category": "Permissive"
+},
+"advanced-cryptics-dictionary": {
+"spdx": "Advanced-Cryptics-Dictionary",
+"key": "mit-old-style",
+"category": "Permissive"
+},
+"afl-1.1": {
+"spdx": "AFL-1.1",
+"key": "afl-1.1",
+"category": "Permissive"
+},
+"afl-1.2": {
+"spdx": "AFL-1.2",
+"key": "afl-1.2",
+"category": "Permissive"
+},
+"afl-2.0": {
+"spdx": "AFL-2.0",
+"key": "afl-2.0",
+"category": "Permissive"
+},
+"afl-2.1": {
+"spdx": "AFL-2.1",
+"key": "afl-2.1",
+"category": "Permissive"
+},
+"afl-3.0": {
+"spdx": "AFL-3.0",
+"key": "afl-3.0",
+"category": "Permissive"
+},
+"afmparse": {
+"spdx": "Afmparse",
+"key": "afmparse",
+"category": "Permissive"
+},
+"agpl-1.0": {
+"spdx": "AGPL-1.0",
+"key": "agpl-1.0",
+"category": "Copyleft"
+},
+"agpl-1.0+": {
+"spdx": "AGPL-1.0+",
+"key": "agpl-1.0-plus",
+"category": "Copyleft"
+},
+"agpl-1.0-only": {
+"spdx": "AGPL-1.0-only",
+"key": "agpl-1.0",
+"category": "Copyleft"
+},
+"agpl-1.0-or-later": {
+"spdx": "AGPL-1.0-or-later",
+"key": "agpl-1.0-plus",
+"category": "Copyleft"
+},
+"agpl-3.0": {
+"spdx": "AGPL-3.0",
+"key": "agpl-3.0",
+"category": "Copyleft"
+},
+"agpl-3.0+": {
+"spdx": "AGPL-3.0+",
+"key": "agpl-3.0-plus",
+"category": "Copyleft"
+},
+"agpl-3.0-only": {
+"spdx": "AGPL-3.0-only",
+"key": "agpl-3.0",
+"category": "Copyleft"
+},
+"agpl-3.0-or-later": {
+"spdx": "AGPL-3.0-or-later",
+"key": "agpl-3.0-plus",
+"category": "Copyleft"
+},
+"aladdin": {
+"spdx": "Aladdin",
+"key": "afpl-8.0",
+"category": "Non-Commercial"
+},
+"alglib-documentation": {
+"spdx": "ALGLIB-Documentation",
+"key": "alglib-documentation",
+"category": "Permissive"
+},
+"amd-newlib": {
+"spdx": "AMD-newlib",
+"key": "amd-historical",
+"category": "Permissive"
+},
+"amdplpa": {
+"spdx": "AMDPLPA",
+"key": "amdplpa",
+"category": "Permissive"
+},
+"aml": {
+"spdx": "AML",
+"key": "aml",
+"category": "Permissive"
+},
+"aml-glslang": {
+"spdx": "AML-glslang",
+"key": "nvidia-2002",
+"category": "Permissive"
+},
+"ampas": {
+"spdx": "AMPAS",
+"key": "ampas",
+"category": "Permissive"
+},
+"antlr-pd": {
+"spdx": "ANTLR-PD",
+"key": "antlr-pd",
+"category": "Permissive"
+},
+"antlr-pd-fallback": {
+"spdx": "ANTLR-PD-fallback",
+"key": "antlr-pd-fallback",
+"category": "Public Domain"
+},
+"any-osi": {
+"spdx": "any-OSI",
+"key": "any-osi",
+"category": "Unstated License"
+},
+"any-osi-perl-modules": {
+"spdx": "any-OSI-perl-modules",
+"key": "any-osi-perl-modules",
+"category": "Unstated License"
+},
+"apache-1.0": {
+"spdx": "Apache-1.0",
+"key": "apache-1.0",
+"category": "Permissive"
+},
+"apache-1.1": {
+"spdx": "Apache-1.1",
+"key": "apache-1.1",
+"category": "Permissive"
+},
+"apache-2.0": {
+"spdx": "Apache-2.0",
+"key": "apache-2.0",
+"category": "Permissive"
+},
+"apafml": {
+"spdx": "APAFML",
+"key": "apafml",
+"category": "Permissive"
+},
+"apl-1.0": {
+"spdx": "APL-1.0",
+"key": "adapt-1.0",
+"category": "Copyleft"
+},
+"app-s2p": {
+"spdx": "App-s2p",
+"key": "app-s2p",
+"category": "Permissive"
+},
+"apsl-1.0": {
+"spdx": "APSL-1.0",
+"key": "apsl-1.0",
+"category": "Copyleft Limited"
+},
+"apsl-1.1": {
+"spdx": "APSL-1.1",
+"key": "apsl-1.1",
+"category": "Copyleft Limited"
+},
+"apsl-1.2": {
+"spdx": "APSL-1.2",
+"key": "apsl-1.2",
+"category": "Copyleft Limited"
+},
+"apsl-2.0": {
+"spdx": "APSL-2.0",
+"key": "apsl-2.0",
+"category": "Copyleft Limited"
+},
+"arphic-1999": {
+"spdx": "Arphic-1999",
+"key": "arphic-public",
+"category": "Copyleft"
+},
+"artistic-1.0": {
+"spdx": "Artistic-1.0",
+"key": "artistic-1.0",
+"category": "Copyleft Limited"
+},
+"artistic-1.0-cl8": {
+"spdx": "Artistic-1.0-cl8",
+"key": "artistic-1.0-cl8",
+"category": "Copyleft Limited"
+},
+"artistic-1.0-perl": {
+"spdx": "Artistic-1.0-Perl",
+"key": "artistic-perl-1.0",
+"category": "Copyleft Limited"
+},
+"artistic-2.0": {
+"spdx": "Artistic-2.0",
+"key": "artistic-2.0",
+"category": "Copyleft Limited"
+},
+"artistic-dist": {
+"spdx": "Artistic-dist",
+"key": "artistic-dist-1.0",
+"category": "Copyleft Limited"
+},
+"aspell-ru": {
+"spdx": "Aspell-RU",
+"key": "aspell-ru",
+"category": "Permissive"
+},
+"assembly-exception": {
+"spdx": "Assembly-exception",
+"key": "openjdk-exception",
+"category": "Copyleft Limited"
+},
+"asterisk-exception": {
+"spdx": "Asterisk-exception",
+"key": "asterisk-exception",
+"category": "Copyleft"
+},
+"asterisk-linking-protocols-exception": {
+"spdx": "Asterisk-linking-protocols-exception",
+"key": "asterisk-linking-protocols-exception",
+"category": "Copyleft Limited"
+},
+"aswf-digital-assets-1.0": {
+"spdx": "ASWF-Digital-Assets-1.0",
+"key": "aswf-digital-assets-1.0",
+"category": "Free Restricted"
+},
+"aswf-digital-assets-1.1": {
+"spdx": "ASWF-Digital-Assets-1.1",
+"key": "aswf-digital-assets-1.1",
+"category": "Free Restricted"
+},
+"atc-game": {
+"spdx": "atc-game",
+"key": "atc-game",
+"category": "Permissive"
+},
+"autoconf-exception-2.0": {
+"spdx": "Autoconf-exception-2.0",
+"key": "autoconf-exception-2.0",
+"category": "Copyleft Limited"
+},
+"autoconf-exception-3.0": {
+"spdx": "Autoconf-exception-3.0",
+"key": "autoconf-exception-3.0",
+"category": "Copyleft Limited"
+},
+"autoconf-exception-generic": {
+"spdx": "Autoconf-exception-generic",
+"key": "autoconf-simple-exception-2.0",
+"category": "Copyleft Limited"
+},
+"autoconf-exception-generic-3.0": {
+"spdx": "Autoconf-exception-generic-3.0",
+"key": "autoconf-simple-exception",
+"category": "Copyleft Limited"
+},
+"autoconf-exception-macro": {
+"spdx": "Autoconf-exception-macro",
+"key": "autoconf-macro-exception",
+"category": "Copyleft Limited"
+},
+"baekmuk": {
+"spdx": "Baekmuk",
+"key": "baekmuk-fonts",
+"category": "Permissive"
+},
+"bahyph": {
+"spdx": "Bahyph",
+"key": "bahyph",
+"category": "Permissive"
+},
+"barr": {
+"spdx": "Barr",
+"key": "barr-tex",
+"category": "Permissive"
+},
+"bcrypt-solar-designer": {
+"spdx": "bcrypt-Solar-Designer",
+"key": "bcrypt-solar-designer",
+"category": "Permissive"
+},
+"beerware": {
+"spdx": "Beerware",
+"key": "beerware",
+"category": "Permissive"
+},
+"bison-exception-1.24": {
+"spdx": "Bison-exception-1.24",
+"key": "bison-exception-2.0",
+"category": "Copyleft Limited"
+},
+"bison-exception-2.2": {
+"spdx": "Bison-exception-2.2",
+"key": "bison-exception-2.2",
+"category": "Copyleft Limited"
+},
+"bitstream-charter": {
+"spdx": "Bitstream-Charter",
+"key": "x11-bitstream",
+"category": "Permissive"
+},
+"bitstream-vera": {
+"spdx": "Bitstream-Vera",
+"key": "bitstream",
+"category": "Permissive"
+},
+"bittorrent-1.0": {
+"spdx": "BitTorrent-1.0",
+"key": "bittorrent-1.0",
+"category": "Copyleft Limited"
+},
+"bittorrent-1.1": {
+"spdx": "BitTorrent-1.1",
+"key": "bittorrent-1.1",
+"category": "Copyleft Limited"
+},
+"blessing": {
+"spdx": "blessing",
+"key": "blessing",
+"category": "Public Domain"
+},
+"blueoak-1.0.0": {
+"spdx": "BlueOak-1.0.0",
+"key": "blueoak-1.0.0",
+"category": "Permissive"
+},
+"boehm-gc": {
+"spdx": "Boehm-GC",
+"key": "mozilla-gc",
+"category": "Permissive"
+},
+"boehm-gc-without-fee": {
+"spdx": "Boehm-GC-without-fee",
+"key": "stlport-4.5",
+"category": "Permissive"
+},
+"bola-1.1": {
+"spdx": "BOLA-1.1",
+"key": "bola11",
+"category": "Permissive"
+},
+"bootloader-exception": {
+"spdx": "Bootloader-exception",
+"key": "bootloader-exception",
+"category": "Copyleft Limited"
+},
+"borceux": {
+"spdx": "Borceux",
+"key": "borceux",
+"category": "Permissive"
+},
+"brian-gladman-2-clause": {
+"spdx": "Brian-Gladman-2-Clause",
+"key": "brian-gladman",
+"category": "Permissive"
+},
+"brian-gladman-3-clause": {
+"spdx": "Brian-Gladman-3-Clause",
+"key": "brian-gladman-dual",
+"category": "Permissive"
+},
+"brian-gladman-3-clause-no-conversion": {
+"spdx": "Brian-Gladman-3-Clause-no-conversion",
+"key": "brian-gladman-3-clause",
+"category": "Permissive"
+},
+"bsd-1-clause": {
+"spdx": "BSD-1-Clause",
+"key": "bsd-1-clause",
+"category": "Permissive"
+},
+"bsd-2": {
+"spdx": "BSD-2",
+"key": "bsd-simplified",
+"category": "Permissive"
+},
+"bsd-2-clause": {
+"spdx": "BSD-2-Clause",
+"key": "bsd-simplified",
+"category": "Permissive"
+},
+"bsd-2-clause-darwin": {
+"spdx": "BSD-2-Clause-Darwin",
+"key": "bsd-simplified-darwin",
+"category": "Permissive"
+},
+"bsd-2-clause-first-lines": {
+"spdx": "BSD-2-Clause-first-lines",
+"key": "bsd-2-clause-first-lines",
+"category": "Permissive"
+},
+"bsd-2-clause-freebsd": {
+"spdx": "BSD-2-Clause-FreeBSD",
+"key": "bsd-2-clause-views",
+"category": "Permissive"
+},
+"bsd-2-clause-netbsd": {
+"spdx": "BSD-2-Clause-NetBSD",
+"key": "bsd-simplified",
+"category": "Permissive"
+},
+"bsd-2-clause-patent": {
+"spdx": "BSD-2-Clause-Patent",
+"key": "bsd-plus-patent",
+"category": "Permissive"
+},
+"bsd-2-clause-pkgconf-disclaimer": {
+"spdx": "BSD-2-Clause-pkgconf-disclaimer",
+"key": "bsd-2-clause-pkgconf-disclaimer",
+"category": "Permissive"
+},
+"bsd-2-clause-pos-unchanged": {
+"spdx": "BSD-2-Clause-pos-unchanged",
+"key": "bsd-unchanged",
+"category": "Permissive"
+},
+"bsd-2-clause-views": {
+"spdx": "BSD-2-Clause-Views",
+"key": "bsd-2-clause-views",
+"category": "Permissive"
+},
+"bsd-3-clause": {
+"spdx": "BSD-3-Clause",
+"key": "bsd-new",
+"category": "Permissive"
+},
+"bsd-3-clause-acpica": {
+"spdx": "BSD-3-Clause-acpica",
+"key": "intel-bsd",
+"category": "Permissive"
+},
+"bsd-3-clause-attribution": {
+"spdx": "BSD-3-Clause-Attribution",
+"key": "bsd-ack",
+"category": "Permissive"
+},
+"bsd-3-clause-clear": {
+"spdx": "BSD-3-Clause-Clear",
+"key": "clear-bsd",
+"category": "Permissive"
+},
+"bsd-3-clause-flex": {
+"spdx": "BSD-3-Clause-flex",
+"key": "flex-2.5",
+"category": "Permissive"
+},
+"bsd-3-clause-hp": {
+"spdx": "BSD-3-Clause-HP",
+"key": "bsd-3-clause-hp",
+"category": "Permissive"
+},
+"bsd-3-clause-lbnl": {
+"spdx": "BSD-3-Clause-LBNL",
+"key": "lbnl-bsd",
+"category": "Permissive"
+},
+"bsd-3-clause-modification": {
+"spdx": "BSD-3-Clause-Modification",
+"key": "repoze",
+"category": "Permissive"
+},
+"bsd-3-clause-no-military-license": {
+"spdx": "BSD-3-Clause-No-Military-License",
+"key": "bsd-3-clause-no-military",
+"category": "Free Restricted"
+},
+"bsd-3-clause-no-nuclear-license": {
+"spdx": "BSD-3-Clause-No-Nuclear-License",
+"key": "sun-bsd-no-nuclear",
+"category": "Free Restricted"
+},
+"bsd-3-clause-no-nuclear-license-2014": {
+"spdx": "BSD-3-Clause-No-Nuclear-License-2014",
+"key": "oracle-bsd-no-nuclear",
+"category": "Free Restricted"
+},
+"bsd-3-clause-no-nuclear-warranty": {
+"spdx": "BSD-3-Clause-No-Nuclear-Warranty",
+"key": "bsd-3-clause-no-nuclear-warranty",
+"category": "Free Restricted"
+},
+"bsd-3-clause-open-mpi": {
+"spdx": "BSD-3-Clause-Open-MPI",
+"key": "bsd-3-clause-open-mpi",
+"category": "Permissive"
+},
+"bsd-3-clause-openwebui": {
+"spdx": "BSD-3-Clause-OpenWebUI",
+"key": "bsd-3-clause-openwebui",
+"category": "Permissive"
+},
+"bsd-3-clause-sun": {
+"spdx": "BSD-3-Clause-Sun",
+"key": "bsd-3-clause-sun",
+"category": "Permissive"
+},
+"bsd-3-clause-tso": {
+"spdx": "BSD-3-Clause-Tso",
+"key": "bsd-3-clause-tso",
+"category": "Permissive"
+},
+"bsd-4-clause": {
+"spdx": "BSD-4-Clause",
+"key": "bsd-original",
+"category": "Permissive"
+},
+"bsd-4-clause-shortened": {
+"spdx": "BSD-4-Clause-Shortened",
+"key": "bsd-4-clause-shortened",
+"category": "Permissive"
+},
+"bsd-4-clause-uc": {
+"spdx": "BSD-4-Clause-UC",
+"key": "bsd-original-uc",
+"category": "Permissive"
+},
+"bsd-4.3reno": {
+"spdx": "BSD-4.3RENO",
+"key": "bsd-original-uc-1986",
+"category": "Permissive"
+},
+"bsd-4.3tahoe": {
+"spdx": "BSD-4.3TAHOE",
+"key": "bsla",
+"category": "Permissive"
+},
+"bsd-advertising-acknowledgement": {
+"spdx": "BSD-Advertising-Acknowledgement",
+"key": "bsd-advertising-acknowledgement",
+"category": "Permissive"
+},
+"bsd-ask-to-endorse": {
+"spdx": "BSD-ask-to-endorse",
+"key": "bsd-ask-to-endorse",
+"category": "Permissive"
+},
+"bsd-attribution-hpnd-disclaimer": {
+"spdx": "BSD-Attribution-HPND-disclaimer",
+"key": "cmu-computing-services",
+"category": "Permissive"
+},
+"bsd-inferno-nettverk": {
+"spdx": "BSD-Inferno-Nettverk",
+"key": "bsd-inferno-nettverk",
+"category": "Permissive"
+},
+"bsd-mark-modifications": {
+"spdx": "BSD-Mark-Modifications",
+"key": "bsd-mark-modifications",
+"category": "Permissive"
+},
+"bsd-protection": {
+"spdx": "BSD-Protection",
+"key": "bsd-protection",
+"category": "Copyleft"
+},
+"bsd-source-alt-gpl": {
+"spdx": "BSD-Source-alt-GPL",
+"key": "bsd-source-alt-gpl",
+"category": "Permissive"
+},
+"bsd-source-beginning-file": {
+"spdx": "BSD-Source-beginning-file",
+"key": "bsd-top",
+"category": "Permissive"
+},
+"bsd-source-code": {
+"spdx": "BSD-Source-Code",
+"key": "bsd-source-code",
+"category": "Permissive"
+},
+"bsd-source-code-no-disclaimer": {
+"spdx": "BSD-Source-Code-no-disclaimer",
+"key": "bsd-no-disclaimer-unmodified",
+"category": "Permissive"
+},
+"bsd-systemics": {
+"spdx": "BSD-Systemics",
+"key": "bsd-systemics",
+"category": "Permissive"
+},
+"bsd-systemics-w3works": {
+"spdx": "BSD-Systemics-W3Works",
+"key": "bsd-systemics-w3works",
+"category": "Permissive"
+},
+"bsl-1.0": {
+"spdx": "BSL-1.0",
+"key": "boost-1.0",
+"category": "Permissive"
+},
+"buddy": {
+"spdx": "Buddy",
+"key": "buddy",
+"category": "Permissive"
+},
+"bugroff": {
+"spdx": "Bugroff",
+"key": "bugroff",
+"category": "Permissive"
+},
+"busl-1.1": {
+"spdx": "BUSL-1.1",
+"key": "bsl-1.1",
+"category": "Source-available"
+},
+"bzip2-1.0.5": {
+"spdx": "bzip2-1.0.5",
+"key": "bzip2-libbzip-2010",
+"category": "Permissive"
+},
+"bzip2-1.0.6": {
+"spdx": "bzip2-1.0.6",
+"key": "bzip2-libbzip-2010",
+"category": "Permissive"
+},
+"c-uda-1.0": {
+"spdx": "C-UDA-1.0",
+"key": "c-uda-1.0",
+"category": "Free Restricted"
+},
+"cal-1.0": {
+"spdx": "CAL-1.0",
+"key": "cal-1.0",
+"category": "Copyleft"
+},
+"cal-1.0-combined-work-exception": {
+"spdx": "CAL-1.0-Combined-Work-Exception",
+"key": "cal-1.0-combined-work-exception",
+"category": "Copyleft Limited"
+},
+"caldera": {
+"spdx": "Caldera",
+"key": "caldera",
+"category": "Free Restricted"
+},
+"caldera-no-preamble": {
+"spdx": "Caldera-no-preamble",
+"key": "caldera-no-preamble",
+"category": "Permissive"
+},
+"capec-tou": {
+"spdx": "CAPEC-tou",
+"key": "capec-tou",
+"category": "Permissive"
+},
+"catharon": {
+"spdx": "Catharon",
+"key": "catharon-osl",
+"category": "Permissive"
+},
+"catosl-1.1": {
+"spdx": "CATOSL-1.1",
+"key": "ca-tosl-1.1",
+"category": "Copyleft Limited"
+},
+"cc-by-1.0": {
+"spdx": "CC-BY-1.0",
+"key": "cc-by-1.0",
+"category": "Permissive"
+},
+"cc-by-2.0": {
+"spdx": "CC-BY-2.0",
+"key": "cc-by-2.0",
+"category": "Permissive"
+},
+"cc-by-2.5": {
+"spdx": "CC-BY-2.5",
+"key": "cc-by-2.5",
+"category": "Permissive"
+},
+"cc-by-2.5-au": {
+"spdx": "CC-BY-2.5-AU",
+"key": "cc-by-2.5-au",
+"category": "Permissive"
+},
+"cc-by-3.0": {
+"spdx": "CC-BY-3.0",
+"key": "cc-by-3.0",
+"category": "Permissive"
+},
+"cc-by-3.0-at": {
+"spdx": "CC-BY-3.0-AT",
+"key": "cc-by-3.0-at",
+"category": "Permissive"
+},
+"cc-by-3.0-au": {
+"spdx": "CC-BY-3.0-AU",
+"key": "cc-by-3.0-au",
+"category": "Permissive"
+},
+"cc-by-3.0-de": {
+"spdx": "CC-BY-3.0-DE",
+"key": "cc-by-3.0-de",
+"category": "Permissive"
+},
+"cc-by-3.0-igo": {
+"spdx": "CC-BY-3.0-IGO",
+"key": "cc-by-3.0-igo",
+"category": "Permissive"
+},
+"cc-by-3.0-nl": {
+"spdx": "CC-BY-3.0-NL",
+"key": "cc-by-3.0-nl",
+"category": "Permissive"
+},
+"cc-by-3.0-us": {
+"spdx": "CC-BY-3.0-US",
+"key": "cc-by-3.0-us",
+"category": "Permissive"
+},
+"cc-by-4.0": {
+"spdx": "CC-BY-4.0",
+"key": "cc-by-4.0",
+"category": "Permissive"
+},
+"cc-by-nc-1.0": {
+"spdx": "CC-BY-NC-1.0",
+"key": "cc-by-nc-1.0",
+"category": "Non-Commercial"
+},
+"cc-by-nc-2.0": {
+"spdx": "CC-BY-NC-2.0",
+"key": "cc-by-nc-2.0",
+"category": "Non-Commercial"
+},
+"cc-by-nc-2.5": {
+"spdx": "CC-BY-NC-2.5",
+"key": "cc-by-nc-2.5",
+"category": "Non-Commercial"
+},
+"cc-by-nc-3.0": {
+"spdx": "CC-BY-NC-3.0",
+"key": "cc-by-nc-3.0",
+"category": "Non-Commercial"
+},
+"cc-by-nc-3.0-de": {
+"spdx": "CC-BY-NC-3.0-DE",
+"key": "cc-by-nc-3.0-de",
+"category": "Non-Commercial"
+},
+"cc-by-nc-3.0-igo": {
+"spdx": "CC-BY-NC-3.0-IGO",
+"key": "cc-by-nc-3.0-igo",
+"category": "Non-Commercial"
+},
+"cc-by-nc-4.0": {
+"spdx": "CC-BY-NC-4.0",
+"key": "cc-by-nc-4.0",
+"category": "Non-Commercial"
+},
+"cc-by-nc-nd-1.0": {
+"spdx": "CC-BY-NC-ND-1.0",
+"key": "cc-by-nc-nd-1.0",
+"category": "Non-Commercial"
+},
+"cc-by-nc-nd-2.0": {
+"spdx": "CC-BY-NC-ND-2.0",
+"key": "cc-by-nc-nd-2.0",
+"category": "Non-Commercial"
+},
+"cc-by-nc-nd-2.5": {
+"spdx": "CC-BY-NC-ND-2.5",
+"key": "cc-by-nc-nd-2.5",
+"category": "Non-Commercial"
+},
+"cc-by-nc-nd-3.0": {
+"spdx": "CC-BY-NC-ND-3.0",
+"key": "cc-by-nc-nd-3.0",
+"category": "Non-Commercial"
+},
+"cc-by-nc-nd-3.0-de": {
+"spdx": "CC-BY-NC-ND-3.0-DE",
+"key": "cc-by-nc-nd-3.0-de",
+"category": "Non-Commercial"
+},
+"cc-by-nc-nd-3.0-igo": {
+"spdx": "CC-BY-NC-ND-3.0-IGO",
+"key": "cc-by-nc-nd-3.0-igo",
+"category": "Non-Commercial"
+},
+"cc-by-nc-nd-4.0": {
+"spdx": "CC-BY-NC-ND-4.0",
+"key": "cc-by-nc-nd-4.0",
+"category": "Non-Commercial"
+},
+"cc-by-nc-sa-1.0": {
+"spdx": "CC-BY-NC-SA-1.0",
+"key": "cc-by-nc-sa-1.0",
+"category": "Non-Commercial"
+},
+"cc-by-nc-sa-2.0": {
+"spdx": "CC-BY-NC-SA-2.0",
+"key": "cc-by-nc-sa-2.0",
+"category": "Non-Commercial"
+},
+"cc-by-nc-sa-2.0-de": {
+"spdx": "CC-BY-NC-SA-2.0-DE",
+"key": "cc-by-nc-sa-2.0-de",
+"category": "Non-Commercial"
+},
+"cc-by-nc-sa-2.0-fr": {
+"spdx": "CC-BY-NC-SA-2.0-FR",
+"key": "cc-by-nc-sa-2.0-fr",
+"category": "Non-Commercial"
+},
+"cc-by-nc-sa-2.0-uk": {
+"spdx": "CC-BY-NC-SA-2.0-UK",
+"key": "cc-by-nc-sa-2.0-uk",
+"category": "Non-Commercial"
+},
+"cc-by-nc-sa-2.5": {
+"spdx": "CC-BY-NC-SA-2.5",
+"key": "cc-by-nc-sa-2.5",
+"category": "Non-Commercial"
+},
+"cc-by-nc-sa-3.0": {
+"spdx": "CC-BY-NC-SA-3.0",
+"key": "cc-by-nc-sa-3.0",
+"category": "Non-Commercial"
+},
+"cc-by-nc-sa-3.0-de": {
+"spdx": "CC-BY-NC-SA-3.0-DE",
+"key": "cc-by-nc-sa-3.0-de",
+"category": "Non-Commercial"
+},
+"cc-by-nc-sa-3.0-igo": {
+"spdx": "CC-BY-NC-SA-3.0-IGO",
+"key": "cc-by-nc-sa-3.0-igo",
+"category": "Non-Commercial"
+},
+"cc-by-nc-sa-4.0": {
+"spdx": "CC-BY-NC-SA-4.0",
+"key": "cc-by-nc-sa-4.0",
+"category": "Non-Commercial"
+},
+"cc-by-nd-1.0": {
+"spdx": "CC-BY-ND-1.0",
+"key": "cc-by-nd-1.0",
+"category": "Source-available"
+},
+"cc-by-nd-2.0": {
+"spdx": "CC-BY-ND-2.0",
+"key": "cc-by-nd-2.0",
+"category": "Source-available"
+},
+"cc-by-nd-2.5": {
+"spdx": "CC-BY-ND-2.5",
+"key": "cc-by-nd-2.5",
+"category": "Source-available"
+},
+"cc-by-nd-3.0": {
+"spdx": "CC-BY-ND-3.0",
+"key": "cc-by-nd-3.0",
+"category": "Source-available"
+},
+"cc-by-nd-3.0-de": {
+"spdx": "CC-BY-ND-3.0-DE",
+"key": "cc-by-nd-3.0-de",
+"category": "Source-available"
+},
+"cc-by-nd-4.0": {
+"spdx": "CC-BY-ND-4.0",
+"key": "cc-by-nd-4.0",
+"category": "Source-available"
+},
+"cc-by-sa-1.0": {
+"spdx": "CC-BY-SA-1.0",
+"key": "cc-by-sa-1.0",
+"category": "Copyleft Limited"
+},
+"cc-by-sa-2.0": {
+"spdx": "CC-BY-SA-2.0",
+"key": "cc-by-sa-2.0",
+"category": "Copyleft Limited"
+},
+"cc-by-sa-2.0-uk": {
+"spdx": "CC-BY-SA-2.0-UK",
+"key": "cc-by-sa-2.0-uk",
+"category": "Copyleft Limited"
+},
+"cc-by-sa-2.1-jp": {
+"spdx": "CC-BY-SA-2.1-JP",
+"key": "cc-by-sa-2.1-jp",
+"category": "Copyleft Limited"
+},
+"cc-by-sa-2.5": {
+"spdx": "CC-BY-SA-2.5",
+"key": "cc-by-sa-2.5",
+"category": "Copyleft Limited"
+},
+"cc-by-sa-3.0": {
+"spdx": "CC-BY-SA-3.0",
+"key": "cc-by-sa-3.0",
+"category": "Copyleft Limited"
+},
+"cc-by-sa-3.0-at": {
+"spdx": "CC-BY-SA-3.0-AT",
+"key": "cc-by-sa-3.0-at",
+"category": "Copyleft Limited"
+},
+"cc-by-sa-3.0-de": {
+"spdx": "CC-BY-SA-3.0-DE",
+"key": "cc-by-sa-3.0-de",
+"category": "Copyleft Limited"
+},
+"cc-by-sa-3.0-igo": {
+"spdx": "CC-BY-SA-3.0-IGO",
+"key": "cc-by-sa-3.0-igo",
+"category": "Copyleft Limited"
+},
+"cc-by-sa-4.0": {
+"spdx": "CC-BY-SA-4.0",
+"key": "cc-by-sa-4.0",
+"category": "Copyleft Limited"
+},
+"cc-pddc": {
+"spdx": "CC-PDDC",
+"key": "cc-pd",
+"category": "Public Domain"
+},
+"cc-pdm-1.0": {
+"spdx": "CC-PDM-1.0",
+"key": "cc-pdm-1.0",
+"category": "Public Domain"
+},
+"cc-sa-1.0": {
+"spdx": "CC-SA-1.0",
+"key": "cc-sa-1.0",
+"category": "Copyleft"
+},
+"cc0-1.0": {
+"spdx": "CC0-1.0",
+"key": "cc0-1.0",
+"category": "Public Domain"
+},
+"cddl-1.0": {
+"spdx": "CDDL-1.0",
+"key": "cddl-1.0",
+"category": "Copyleft Limited"
+},
+"cddl-1.1": {
+"spdx": "CDDL-1.1",
+"key": "cddl-1.1",
+"category": "Copyleft Limited"
+},
+"cdl-1.0": {
+"spdx": "CDL-1.0",
+"key": "acdl-1.0",
+"category": "Copyleft Limited"
+},
+"cdla-permissive-1.0": {
+"spdx": "CDLA-Permissive-1.0",
+"key": "cdla-permissive-1.0",
+"category": "Permissive"
+},
+"cdla-permissive-2.0": {
+"spdx": "CDLA-Permissive-2.0",
+"key": "cdla-permissive-2.0",
+"category": "Permissive"
+},
+"cdla-sharing-1.0": {
+"spdx": "CDLA-Sharing-1.0",
+"key": "cdla-sharing-1.0",
+"category": "Copyleft Limited"
+},
+"cecill-1.0": {
+"spdx": "CECILL-1.0",
+"key": "cecill-1.0",
+"category": "Copyleft"
+},
+"cecill-1.1": {
+"spdx": "CECILL-1.1",
+"key": "cecill-1.1",
+"category": "Copyleft Limited"
+},
+"cecill-2.0": {
+"spdx": "CECILL-2.0",
+"key": "cecill-2.0",
+"category": "Copyleft Limited"
+},
+"cecill-2.1": {
+"spdx": "CECILL-2.1",
+"key": "cecill-2.1",
+"category": "Copyleft Limited"
+},
+"cecill-b": {
+"spdx": "CECILL-B",
+"key": "cecill-b",
+"category": "Permissive"
+},
+"cecill-c": {
+"spdx": "CECILL-C",
+"key": "cecill-c",
+"category": "Copyleft"
+},
+"cern-ohl-1.1": {
+"spdx": "CERN-OHL-1.1",
+"key": "cern-ohl-1.1",
+"category": "Permissive"
+},
+"cern-ohl-1.2": {
+"spdx": "CERN-OHL-1.2",
+"key": "cern-ohl-1.2",
+"category": "Permissive"
+},
+"cern-ohl-p-2.0": {
+"spdx": "CERN-OHL-P-2.0",
+"key": "cern-ohl-p-2.0",
+"category": "Permissive"
+},
+"cern-ohl-s-2.0": {
+"spdx": "CERN-OHL-S-2.0",
+"key": "cern-ohl-s-2.0",
+"category": "Copyleft"
+},
+"cern-ohl-w-2.0": {
+"spdx": "CERN-OHL-W-2.0",
+"key": "cern-ohl-w-2.0",
+"category": "Copyleft Limited"
+},
+"cfitsio": {
+"spdx": "CFITSIO",
+"key": "cfitsio",
+"category": "Permissive"
+},
+"cgal-linking-exception": {
+"spdx": "CGAL-linking-exception",
+"key": "cgal-linking-exception",
+"category": "Copyleft Limited"
+},
+"check-cvs": {
+"spdx": "check-cvs",
+"key": "check-cvs",
+"category": "Permissive"
+},
+"checkmk": {
+"spdx": "checkmk",
+"key": "checkmk",
+"category": "Permissive"
+},
+"clartistic": {
+"spdx": "ClArtistic",
+"key": "artistic-clarified",
+"category": "Copyleft Limited"
+},
+"classpath-exception-2.0": {
+"spdx": "Classpath-exception-2.0",
+"key": "classpath-exception-2.0",
+"category": "Copyleft Limited"
+},
+"classpath-exception-2.0-short": {
+"spdx": "Classpath-exception-2.0-short",
+"key": "linking-exception-lgpl-2.0-plus",
+"category": "Copyleft Limited"
+},
+"clips": {
+"spdx": "Clips",
+"key": "clips-2017",
+"category": "Permissive"
+},
+"clisp-exception-2.0": {
+"spdx": "CLISP-exception-2.0",
+"key": "clisp-exception-2.0",
+"category": "Copyleft Limited"
+},
+"cmu-mach": {
+"spdx": "CMU-Mach",
+"key": "carnegie-mellon-contributors",
+"category": "Permissive"
+},
+"cmu-mach-nodoc": {
+"spdx": "CMU-Mach-nodoc",
+"key": "nrl-permission",
+"category": "Permissive"
+},
+"cnri-jython": {
+"spdx": "CNRI-Jython",
+"key": "cnri-jython",
+"category": "Permissive"
+},
+"cnri-python": {
+"spdx": "CNRI-Python",
+"key": "cnri-python-1.6",
+"category": "Permissive"
+},
+"cnri-python-gpl-compatible": {
+"spdx": "CNRI-Python-GPL-Compatible",
+"key": "cnri-python-1.6.1",
+"category": "Permissive"
+},
+"coil-1.0": {
+"spdx": "COIL-1.0",
+"key": "coil-1.0",
+"category": "Permissive"
+},
+"community-spec-1.0": {
+"spdx": "Community-Spec-1.0",
+"key": "csl-1.0",
+"category": "Permissive"
+},
+"condor-1.1": {
+"spdx": "Condor-1.1",
+"key": "condor-1.1",
+"category": "Permissive"
+},
+"copyleft-next-0.3.0": {
+"spdx": "copyleft-next-0.3.0",
+"key": "copyleft-next-0.3.0",
+"category": "Copyleft"
+},
+"copyleft-next-0.3.1": {
+"spdx": "copyleft-next-0.3.1",
+"key": "copyleft-next-0.3.1",
+"category": "Copyleft"
+},
+"cornell-lossless-jpeg": {
+"spdx": "Cornell-Lossless-JPEG",
+"key": "cornell-lossless-jpeg",
+"category": "Permissive"
+},
+"cpal-1.0": {
+"spdx": "CPAL-1.0",
+"key": "cpal-1.0",
+"category": "Copyleft"
+},
+"cpl-1.0": {
+"spdx": "CPL-1.0",
+"key": "cpl-1.0",
+"category": "Copyleft Limited"
+},
+"cpol-1.02": {
+"spdx": "CPOL-1.02",
+"key": "cpol-1.02",
+"category": "Free Restricted"
+},
+"cronyx": {
+"spdx": "Cronyx",
+"key": "cronyx",
+"category": "Permissive"
+},
+"crossword": {
+"spdx": "Crossword",
+"key": "crossword",
+"category": "Permissive"
+},
+"cryptoswift": {
+"spdx": "CryptoSwift",
+"key": "cryptoswift",
+"category": "Permissive"
+},
+"cryptsetup-openssl-exception": {
+"spdx": "cryptsetup-OpenSSL-exception",
+"key": "openssl-exception-gpl-3.0-plus",
+"category": "Copyleft"
+},
+"crystalstacker": {
+"spdx": "CrystalStacker",
+"key": "crystal-stacker",
+"category": "Permissive"
+},
+"cua-opl-1.0": {
+"spdx": "CUA-OPL-1.0",
+"key": "cua-opl-1.0",
+"category": "Copyleft Limited"
+},
+"cube": {
+"spdx": "Cube",
+"key": "cube",
+"category": "Permissive"
+},
+"curl": {
+"spdx": "curl",
+"key": "curl",
+"category": "Permissive"
+},
+"cve-tou": {
+"spdx": "cve-tou",
+"key": "cve-tou",
+"category": "Permissive"
+},
+"d-fsl-1.0": {
+"spdx": "D-FSL-1.0",
+"key": "d-fsl-1.0-de",
+"category": "Copyleft"
+},
+"dec-3-clause": {
+"spdx": "DEC-3-Clause",
+"key": "dec-3-clause",
+"category": "Permissive"
+},
+"diffmark": {
+"spdx": "diffmark",
+"key": "diffmark",
+"category": "Public Domain"
+},
+"digia-qt-lgpl-exception-1.1": {
+"spdx": "Digia-Qt-LGPL-exception-1.1",
+"key": "qt-company-exception-lgpl-2.1",
+"category": "Copyleft Limited"
+},
+"digirule-foss-exception": {
+"spdx": "DigiRule-FOSS-exception",
+"key": "digirule-foss-exception",
+"category": "Copyleft Limited"
+},
+"dl-de-by-2.0": {
+"spdx": "DL-DE-BY-2.0",
+"key": "dl-de-by-2-0-de",
+"category": "Permissive"
+},
+"dl-de-zero-2.0": {
+"spdx": "DL-DE-ZERO-2.0",
+"key": "dl-de-zero-2.0",
+"category": "Permissive"
+},
+"doc": {
+"spdx": "DOC",
+"key": "ace-tao",
+"category": "Permissive"
+},
+"docbook-dtd": {
+"spdx": "DocBook-DTD",
+"key": "docbook-dtd",
+"category": "Permissive"
+},
+"docbook-schema": {
+"spdx": "DocBook-Schema",
+"key": "docbook-schema",
+"category": "Permissive"
+},
+"docbook-stylesheet": {
+"spdx": "DocBook-Stylesheet",
+"key": "docbook-stylesheet",
+"category": "Permissive"
+},
+"docbook-xml": {
+"spdx": "DocBook-XML",
+"key": "docbook",
+"category": "Permissive"
+},
+"dotseqn": {
+"spdx": "Dotseqn",
+"key": "dotseqn",
+"category": "Permissive"
+},
+"drl-1.0": {
+"spdx": "DRL-1.0",
+"key": "drl-1.0",
+"category": "Permissive"
+},
+"drl-1.1": {
+"spdx": "DRL-1.1",
+"key": "drl-1.1",
+"category": "Permissive"
+},
+"dsdp": {
+"spdx": "DSDP",
+"key": "dsdp",
+"category": "Permissive"
+},
+"dtoa": {
+"spdx": "dtoa",
+"key": "x11-lucent",
+"category": "Permissive"
+},
+"dvipdfm": {
+"spdx": "dvipdfm",
+"key": "dvipdfm",
+"category": "Permissive"
+},
+"ecl-1.0": {
+"spdx": "ECL-1.0",
+"key": "ecl-1.0",
+"category": "Permissive"
+},
+"ecl-2.0": {
+"spdx": "ECL-2.0",
+"key": "ecl-2.0",
+"category": "Permissive"
+},
+"ecos-2.0": {
+"spdx": "eCos-2.0",
+"key": "ecos",
+"category": "Copyleft Limited"
+},
+"ecos-exception-2.0": {
+"spdx": "eCos-exception-2.0",
+"key": "ecos-exception-2.0",
+"category": "Copyleft Limited"
+},
+"efl-1.0": {
+"spdx": "EFL-1.0",
+"key": "efl-1.0",
+"category": "Permissive"
+},
+"efl-2.0": {
+"spdx": "EFL-2.0",
+"key": "efl-2.0",
+"category": "Permissive"
+},
+"egenix": {
+"spdx": "eGenix",
+"key": "egenix-1.1.0",
+"category": "Permissive"
+},
+"elastic-2.0": {
+"spdx": "Elastic-2.0",
+"key": "elastic-license-v2",
+"category": "Source-available"
+},
+"entessa": {
+"spdx": "Entessa",
+"key": "entessa-1.0",
+"category": "Permissive"
+},
+"epics": {
+"spdx": "EPICS",
+"key": "epics",
+"category": "Permissive"
+},
+"epl-1.0": {
+"spdx": "EPL-1.0",
+"key": "epl-1.0",
+"category": "Copyleft Limited"
+},
+"epl-2.0": {
+"spdx": "EPL-2.0",
+"key": "epl-2.0",
+"category": "Copyleft Limited"
+},
+"erlang-otp-linking-exception": {
+"spdx": "erlang-otp-linking-exception",
+"key": "erlang-otp-linking-exception",
+"category": "Copyleft Limited"
+},
+"erlpl-1.1": {
+"spdx": "ErlPL-1.1",
+"key": "erlangpl-1.1",
+"category": "Copyleft"
+},
+"esa-pl-permissive-2.4": {
+"spdx": "ESA-PL-permissive-2.4",
+"key": "esa-pl-permissive-2.4",
+"category": "Permissive"
+},
+"esa-pl-strong-copyleft-2.4": {
+"spdx": "ESA-PL-strong-copyleft-2.4",
+"key": "esa-pl-strong-copyleft-2.4",
+"category": "Copyleft"
+},
+"esa-pl-weak-copyleft-2.4": {
+"spdx": "ESA-PL-weak-copyleft-2.4",
+"key": "esa-pl-weak-copyleft-2.4",
+"category": "Copyleft Limited"
+},
+"etalab-2.0": {
+"spdx": "etalab-2.0",
+"key": "etalab-2.0",
+"category": "Permissive"
+},
+"eudatagrid": {
+"spdx": "EUDatagrid",
+"key": "eu-datagrid",
+"category": "Permissive"
+},
+"eupl-1.0": {
+"spdx": "EUPL-1.0",
+"key": "eupl-1.0",
+"category": "Copyleft"
+},
+"eupl-1.1": {
+"spdx": "EUPL-1.1",
+"key": "eupl-1.1",
+"category": "Copyleft Limited"
+},
+"eupl-1.2": {
+"spdx": "EUPL-1.2",
+"key": "eupl-1.2",
+"category": "Copyleft Limited"
+},
+"eurosym": {
+"spdx": "Eurosym",
+"key": "eurosym",
+"category": "Copyleft Limited"
+},
+"fair": {
+"spdx": "Fair",
+"key": "fair",
+"category": "Permissive"
+},
+"fawkes-runtime-exception": {
+"spdx": "Fawkes-Runtime-exception",
+"key": "fawkes-runtime-exception",
+"category": "Copyleft Limited"
+},
+"fbm": {
+"spdx": "FBM",
+"key": "fbm",
+"category": "Permissive"
+},
+"fdk-aac": {
+"spdx": "FDK-AAC",
+"key": "fraunhofer-fdk-aac-codec",
+"category": "Copyleft Limited"
+},
+"fdk-mpeg-h": {
+"spdx": "FDK-MPEG-H",
+"key": "fdk-mpeg-h",
+"category": "Permissive"
+},
+"ferguson-twofish": {
+"spdx": "Ferguson-Twofish",
+"key": "ferguson-twofish",
+"category": "Permissive"
+},
+"fltk-exception": {
+"spdx": "FLTK-exception",
+"key": "fltk-exception-lgpl-2.0",
+"category": "Copyleft Limited"
+},
+"fmt-exception": {
+"spdx": "fmt-exception",
+"key": "object-form-exception-to-mit",
+"category": "Permissive"
+},
+"font-exception-2.0": {
+"spdx": "Font-exception-2.0",
+"key": "font-exception-gpl",
+"category": "Copyleft Limited"
+},
+"frameworx-1.0": {
+"spdx": "Frameworx-1.0",
+"key": "frameworx-1.0",
+"category": "Copyleft Limited"
+},
+"freebsd-doc": {
+"spdx": "FreeBSD-DOC",
+"key": "freebsd-doc",
+"category": "Permissive"
+},
+"freeimage": {
+"spdx": "FreeImage",
+"key": "freeimage-1.0",
+"category": "Copyleft Limited"
+},
+"freertos-exception-2.0": {
+"spdx": "freertos-exception-2.0",
+"key": "freertos-exception-2.0",
+"category": "Copyleft Limited"
+},
+"fsfap": {
+"spdx": "FSFAP",
+"key": "fsf-ap",
+"category": "Permissive"
+},
+"fsfap-no-warranty-disclaimer": {
+"spdx": "FSFAP-no-warranty-disclaimer",
+"key": "fsfap-no-warranty-disclaimer",
+"category": "Permissive"
+},
+"fsful": {
+"spdx": "FSFUL",
+"key": "fsf-free",
+"category": "Public Domain"
+},
+"fsfullr": {
+"spdx": "FSFULLR",
+"key": "fsf-unlimited",
+"category": "Permissive"
+},
+"fsfullrsd": {
+"spdx": "FSFULLRSD",
+"key": "fsfullrsd",
+"category": "Permissive"
+},
+"fsfullrwd": {
+"spdx": "FSFULLRWD",
+"key": "fsf-unlimited-no-warranty",
+"category": "Permissive"
+},
+"fsl-1.1-alv2": {
+"spdx": "FSL-1.1-ALv2",
+"key": "fsl-1.1-apache-2.0",
+"category": "Non-Commercial"
+},
+"fsl-1.1-mit": {
+"spdx": "FSL-1.1-MIT",
+"key": "fsl-1.1-mit",
+"category": "Non-Commercial"
+},
+"ftl": {
+"spdx": "FTL",
+"key": "freetype",
+"category": "Permissive"
+},
+"furuseth": {
+"spdx": "Furuseth",
+"key": "furuseth",
+"category": "Permissive"
+},
+"fwlw": {
+"spdx": "fwlw",
+"key": "fwlw",
+"category": "Permissive"
+},
+"game-programming-gems": {
+"spdx": "Game-Programming-Gems",
+"key": "dante-treglia",
+"category": "Permissive"
+},
+"gcc-exception-2.0": {
+"spdx": "GCC-exception-2.0",
+"key": "gcc-linking-exception-2.0",
+"category": "Copyleft Limited"
+},
+"gcc-exception-2.0-note": {
+"spdx": "GCC-exception-2.0-note",
+"key": "gcc-exception-2.0-note",
+"category": "Copyleft Limited"
+},
+"gcc-exception-3.1": {
+"spdx": "GCC-exception-3.1",
+"key": "gcc-exception-3.1",
+"category": "Copyleft Limited"
+},
+"gcr-docs": {
+"spdx": "GCR-docs",
+"key": "gcr-docs",
+"category": "Copyleft Limited"
+},
+"gd": {
+"spdx": "GD",
+"key": "libgd-2018",
+"category": "Permissive"
+},
+"generic-xts": {
+"spdx": "generic-xts",
+"key": "generic-xts",
+"category": "Permissive"
+},
+"gfdl-1.1": {
+"spdx": "GFDL-1.1",
+"key": "gfdl-1.1",
+"category": "Copyleft Limited"
+},
+"gfdl-1.1+": {
+"spdx": "GFDL-1.1+",
+"key": "gfdl-1.1-plus",
+"category": "Copyleft Limited"
+},
+"gfdl-1.1-invariants-only": {
+"spdx": "GFDL-1.1-invariants-only",
+"key": "gfdl-1.1-invariants-only",
+"category": "Copyleft Limited"
+},
+"gfdl-1.1-invariants-or-later": {
+"spdx": "GFDL-1.1-invariants-or-later",
+"key": "gfdl-1.1-invariants-or-later",
+"category": "Copyleft Limited"
+},
+"gfdl-1.1-no-invariants-only": {
+"spdx": "GFDL-1.1-no-invariants-only",
+"key": "gfdl-1.1-no-invariants-only",
+"category": "Copyleft Limited"
+},
+"gfdl-1.1-no-invariants-or-later": {
+"spdx": "GFDL-1.1-no-invariants-or-later",
+"key": "gfdl-1.1-no-invariants-or-later",
+"category": "Copyleft Limited"
+},
+"gfdl-1.1-only": {
+"spdx": "GFDL-1.1-only",
+"key": "gfdl-1.1",
+"category": "Copyleft Limited"
+},
+"gfdl-1.1-or-later": {
+"spdx": "GFDL-1.1-or-later",
+"key": "gfdl-1.1-plus",
+"category": "Copyleft Limited"
+},
+"gfdl-1.2": {
+"spdx": "GFDL-1.2",
+"key": "gfdl-1.2",
+"category": "Copyleft Limited"
+},
+"gfdl-1.2+": {
+"spdx": "GFDL-1.2+",
+"key": "gfdl-1.2-plus",
+"category": "Copyleft Limited"
+},
+"gfdl-1.2-invariants-only": {
+"spdx": "GFDL-1.2-invariants-only",
+"key": "gfdl-1.2-invariants-only",
+"category": "Copyleft Limited"
+},
+"gfdl-1.2-invariants-or-later": {
+"spdx": "GFDL-1.2-invariants-or-later",
+"key": "gfdl-1.2-invariants-or-later",
+"category": "Copyleft Limited"
+},
+"gfdl-1.2-no-invariants-only": {
+"spdx": "GFDL-1.2-no-invariants-only",
+"key": "gfdl-1.2-no-invariants-only",
+"category": "Copyleft Limited"
+},
+"gfdl-1.2-no-invariants-or-later": {
+"spdx": "GFDL-1.2-no-invariants-or-later",
+"key": "gfdl-1.2-no-invariants-or-later",
+"category": "Copyleft Limited"
+},
+"gfdl-1.2-only": {
+"spdx": "GFDL-1.2-only",
+"key": "gfdl-1.2",
+"category": "Copyleft Limited"
+},
+"gfdl-1.2-or-later": {
+"spdx": "GFDL-1.2-or-later",
+"key": "gfdl-1.2-plus",
+"category": "Copyleft Limited"
+},
+"gfdl-1.3": {
+"spdx": "GFDL-1.3",
+"key": "gfdl-1.3",
+"category": "Copyleft Limited"
+},
+"gfdl-1.3+": {
+"spdx": "GFDL-1.3+",
+"key": "gfdl-1.3-plus",
+"category": "Copyleft Limited"
+},
+"gfdl-1.3-invariants-only": {
+"spdx": "GFDL-1.3-invariants-only",
+"key": "gfdl-1.3-invariants-only",
+"category": "Copyleft Limited"
+},
+"gfdl-1.3-invariants-or-later": {
+"spdx": "GFDL-1.3-invariants-or-later",
+"key": "gfdl-1.3-invariants-or-later",
+"category": "Copyleft Limited"
+},
+"gfdl-1.3-no-invariants-only": {
+"spdx": "GFDL-1.3-no-invariants-only",
+"key": "gfdl-1.3-no-invariants-only",
+"category": "Copyleft Limited"
+},
+"gfdl-1.3-no-invariants-or-later": {
+"spdx": "GFDL-1.3-no-invariants-or-later",
+"key": "gfdl-1.3-no-invariants-or-later",
+"category": "Copyleft Limited"
+},
+"gfdl-1.3-only": {
+"spdx": "GFDL-1.3-only",
+"key": "gfdl-1.3",
+"category": "Copyleft Limited"
+},
+"gfdl-1.3-or-later": {
+"spdx": "GFDL-1.3-or-later",
+"key": "gfdl-1.3-plus",
+"category": "Copyleft Limited"
+},
+"giftware": {
+"spdx": "Giftware",
+"key": "allegro-4",
+"category": "Permissive"
+},
+"gl2ps": {
+"spdx": "GL2PS",
+"key": "gl2ps",
+"category": "Copyleft Limited"
+},
+"glide": {
+"spdx": "Glide",
+"key": "glide",
+"category": "Copyleft"
+},
+"glulxe": {
+"spdx": "Glulxe",
+"key": "glulxe",
+"category": "Permissive"
+},
+"glwtpl": {
+"spdx": "GLWTPL",
+"key": "glwtpl",
+"category": "Permissive"
+},
+"gmsh-exception": {
+"spdx": "Gmsh-exception",
+"key": "gmsh-exception",
+"category": "Copyleft Limited"
+},
+"gnat-exception": {
+"spdx": "GNAT-exception",
+"key": "ada-linking-exception",
+"category": "Copyleft Limited"
+},
+"gnome-examples-exception": {
+"spdx": "GNOME-examples-exception",
+"key": "gnome-examples-exception",
+"category": "Permissive"
+},
+"gnu-compiler-exception": {
+"spdx": "GNU-compiler-exception",
+"key": "iolib-exception-2.0",
+"category": "Copyleft Limited"
+},
+"gnu-javamail-exception": {
+"spdx": "gnu-javamail-exception",
+"key": "gnu-javamail-exception",
+"category": "Copyleft Limited"
+},
+"gnuplot": {
+"spdx": "gnuplot",
+"key": "gnuplot",
+"category": "Copyleft Limited"
+},
+"google-patent-webm": {
+"spdx": "Google-Patent-WebM",
+"key": "google-patent-license-webm",
+"category": "Patent License"
+},
+"gpl": {
+"spdx": "GPL",
+"key": "gpl-1.0-plus",
+"category": "Copyleft"
+},
+"gpl 2.0": {
+"spdx": "GPL 2.0",
+"key": "gpl-2.0",
+"category": "Copyleft"
+},
+"gpl 2.0+": {
+"spdx": "GPL 2.0+",
+"key": "gpl-2.0-plus",
+"category": "Copyleft"
+},
+"gpl-1.0": {
+"spdx": "GPL-1.0",
+"key": "gpl-1.0",
+"category": "Copyleft"
+},
+"gpl-1.0+": {
+"spdx": "GPL-1.0+",
+"key": "gpl-1.0-plus",
+"category": "Copyleft"
+},
+"gpl-1.0-only": {
+"spdx": "GPL-1.0-only",
+"key": "gpl-1.0",
+"category": "Copyleft"
+},
+"gpl-1.0-or-later": {
+"spdx": "GPL-1.0-or-later",
+"key": "gpl-1.0-plus",
+"category": "Copyleft"
+},
+"gpl-2.0": {
+"spdx": "GPL-2.0",
+"key": "gpl-2.0",
+"category": "Copyleft"
+},
+"gpl-2.0+": {
+"spdx": "GPL-2.0+",
+"key": "gpl-2.0-plus",
+"category": "Copyleft"
+},
+"gpl-2.0-only": {
+"spdx": "GPL-2.0-only",
+"key": "gpl-2.0",
+"category": "Copyleft"
+},
+"gpl-2.0-or-later": {
+"spdx": "GPL-2.0-or-later",
+"key": "gpl-2.0-plus",
+"category": "Copyleft"
+},
+"gpl-2.0-with-autoconf-exception": {
+"spdx": "GPL-2.0-with-autoconf-exception",
+"key": "gpl-2.0-autoconf",
+"category": "Copyleft Limited"
+},
+"gpl-2.0-with-classpath-exception": {
+"spdx": "GPL-2.0-with-classpath-exception",
+"key": "gpl-2.0-classpath",
+"category": "Copyleft Limited"
+},
+"gpl-2.0-with-font-exception": {
+"spdx": "GPL-2.0-with-font-exception",
+"key": "gpl-2.0-font",
+"category": "Copyleft Limited"
+},
+"gpl-2.0-with-gcc-exception": {
+"spdx": "GPL-2.0-with-GCC-exception",
+"key": "gpl-2.0-gcc",
+"category": "Copyleft Limited"
+},
+"gpl-3.0": {
+"spdx": "GPL-3.0",
+"key": "gpl-3.0",
+"category": "Copyleft"
+},
+"gpl-3.0+": {
+"spdx": "GPL-3.0+",
+"key": "gpl-3.0-plus",
+"category": "Copyleft"
+},
+"gpl-3.0-389-ds-base-exception": {
+"spdx": "GPL-3.0-389-ds-base-exception",
+"key": "gpl-3.0-389-ds-base-exception",
+"category": "Copyleft Limited"
+},
+"gpl-3.0-interface-exception": {
+"spdx": "GPL-3.0-interface-exception",
+"key": "gpl-3.0-interface-exception",
+"category": "Copyleft Limited"
+},
+"gpl-3.0-linking-exception": {
+"spdx": "GPL-3.0-linking-exception",
+"key": "gpl-3.0-linking-exception",
+"category": "Copyleft Limited"
+},
+"gpl-3.0-linking-source-exception": {
+"spdx": "GPL-3.0-linking-source-exception",
+"key": "gpl-3.0-linking-source-exception",
+"category": "Copyleft Limited"
+},
+"gpl-3.0-only": {
+"spdx": "GPL-3.0-only",
+"key": "gpl-3.0",
+"category": "Copyleft"
+},
+"gpl-3.0-or-later": {
+"spdx": "GPL-3.0-or-later",
+"key": "gpl-3.0-plus",
+"category": "Copyleft"
+},
+"gpl-3.0-with-autoconf-exception": {
+"spdx": "GPL-3.0-with-autoconf-exception",
+"key": "gpl-3.0-autoconf",
+"category": "Copyleft Limited"
+},
+"gpl-3.0-with-gcc-exception": {
+"spdx": "GPL-3.0-with-GCC-exception",
+"key": "gpl-3.0-gcc",
+"category": "Copyleft Limited"
+},
+"gpl-cc-1.0": {
+"spdx": "GPL-CC-1.0",
+"key": "gplcc-1.0",
+"category": "Copyleft Limited"
+},
+"graphics-gems": {
+"spdx": "Graphics-Gems",
+"key": "graphics-gems",
+"category": "Permissive"
+},
+"gsoap-1.3b": {
+"spdx": "gSOAP-1.3b",
+"key": "gsoap-1.3b",
+"category": "Copyleft Limited"
+},
+"gstreamer-exception-2005": {
+"spdx": "GStreamer-exception-2005",
+"key": "gstreamer-exception-2005",
+"category": "Permissive"
+},
+"gstreamer-exception-2008": {
+"spdx": "GStreamer-exception-2008",
+"key": "gstreamer-exception-2008",
+"category": "Permissive"
+},
+"gtkbook": {
+"spdx": "gtkbook",
+"key": "gtkbook",
+"category": "Permissive"
+},
+"gutmann": {
+"spdx": "Gutmann",
+"key": "gutmann",
+"category": "Permissive"
+},
+"harbour-exception": {
+"spdx": "harbour-exception",
+"key": "guile-exception-2.0",
+"category": "Copyleft Limited"
+},
+"haskellreport": {
+"spdx": "HaskellReport",
+"key": "haskell-report",
+"category": "Permissive"
+},
+"hdf5": {
+"spdx": "HDF5",
+"key": "hdf5",
+"category": "Permissive"
+},
+"hdparm": {
+"spdx": "hdparm",
+"key": "hdparm",
+"category": "Permissive"
+},
+"hidapi": {
+"spdx": "HIDAPI",
+"key": "hidapi",
+"category": "Permissive"
+},
+"hippocratic-2.1": {
+"spdx": "Hippocratic-2.1",
+"key": "hippocratic-2.1",
+"category": "Free Restricted"
+},
+"hippocratic-3.0-core": {
+"spdx": "Hippocratic-3.0-core",
+"key": "hippocratic-3.0-core",
+"category": "Free Restricted"
+},
+"hp-1986": {
+"spdx": "HP-1986",
+"key": "hp-1986",
+"category": "Permissive"
+},
+"hp-1989": {
+"spdx": "HP-1989",
+"key": "osf-1990",
+"category": "Permissive"
+},
+"hpnd": {
+"spdx": "HPND",
+"key": "historical",
+"category": "Permissive"
+},
+"hpnd-dec": {
+"spdx": "HPND-DEC",
+"key": "x11-dec2",
+"category": "Permissive"
+},
+"hpnd-doc": {
+"spdx": "HPND-doc",
+"key": "hpnd-doc",
+"category": "Permissive"
+},
+"hpnd-doc-sell": {
+"spdx": "HPND-doc-sell",
+"key": "hpnd-doc-sell",
+"category": "Permissive"
+},
+"hpnd-export-us": {
+"spdx": "HPND-export-US",
+"key": "hpnd-export-us",
+"category": "Free Restricted"
+},
+"hpnd-export-us-acknowledgement": {
+"spdx": "HPND-export-US-acknowledgement",
+"key": "hpnd-export-us-acknowledgement",
+"category": "Free Restricted"
+},
+"hpnd-export-us-modify": {
+"spdx": "HPND-export-US-modify",
+"key": "mit-with-modification-obligations",
+"category": "Permissive"
+},
+"hpnd-export2-us": {
+"spdx": "HPND-export2-US",
+"key": "mit-no-advert-export-control",
+"category": "Permissive"
+},
+"hpnd-fenneberg-livingston": {
+"spdx": "HPND-Fenneberg-Livingston",
+"key": "hpnd-fenneberg-livingston",
+"category": "Permissive"
+},
+"hpnd-inria-imag": {
+"spdx": "HPND-INRIA-IMAG",
+"key": "hpnd-inria-imag",
+"category": "Permissive"
+},
+"hpnd-intel": {
+"spdx": "HPND-Intel",
+"key": "intel-osl-1993",
+"category": "Permissive"
+},
+"hpnd-kevlin-henney": {
+"spdx": "HPND-Kevlin-Henney",
+"key": "kevlin-henney",
+"category": "Permissive"
+},
+"hpnd-markus-kuhn": {
+"spdx": "HPND-Markus-Kuhn",
+"key": "markus-kuhn-license",
+"category": "Permissive"
+},
+"hpnd-merchantability-variant": {
+"spdx": "HPND-merchantability-variant",
+"key": "codesourcery-2004",
+"category": "Permissive"
+},
+"hpnd-mit-disclaimer": {
+"spdx": "HPND-MIT-disclaimer",
+"key": "hpnd-mit-disclaimer",
+"category": "Permissive"
+},
+"hpnd-netrek": {
+"spdx": "HPND-Netrek",
+"key": "hpnd-netrek",
+"category": "Permissive"
+},
+"hpnd-pbmplus": {
+"spdx": "HPND-Pbmplus",
+"key": "hpnd-pbmplus",
+"category": "Permissive"
+},
+"hpnd-sell-mit-disclaimer-xserver": {
+"spdx": "HPND-sell-MIT-disclaimer-xserver",
+"key": "hpnd-sell-mit-disclaimer-xserver",
+"category": "Permissive"
+},
+"hpnd-sell-regexpr": {
+"spdx": "HPND-sell-regexpr",
+"key": "hpnd-sell-regexpr",
+"category": "Permissive"
+},
+"hpnd-sell-variant": {
+"spdx": "HPND-sell-variant",
+"key": "x11-keith-packard",
+"category": "Permissive"
+},
+"hpnd-sell-variant-critical-systems": {
+"spdx": "HPND-sell-variant-critical-systems",
+"key": "hpnd-sell-variant-critical-systems",
+"category": "Permissive"
+},
+"hpnd-sell-variant-mit-disclaimer": {
+"spdx": "HPND-sell-variant-MIT-disclaimer",
+"key": "hpnd-sell-variant-mit-disclaimer",
+"category": "Permissive"
+},
+"hpnd-sell-variant-mit-disclaimer-rev": {
+"spdx": "HPND-sell-variant-MIT-disclaimer-rev",
+"key": "hpnd-sell-variant-mit-disclaimer-rev",
+"category": "Permissive"
+},
+"hpnd-smc": {
+"spdx": "HPND-SMC",
+"key": "hpnd-smc",
+"category": "Permissive"
+},
+"hpnd-uc": {
+"spdx": "HPND-UC",
+"key": "hpnd-uc",
+"category": "Permissive"
+},
+"hpnd-uc-export-us": {
+"spdx": "HPND-UC-export-US",
+"key": "hpnd-uc-export-us",
+"category": "Free Restricted"
+},
+"htmltidy": {
+"spdx": "HTMLTIDY",
+"key": "tidy",
+"category": "Permissive"
+},
+"hyphen-bulgarian": {
+"spdx": "hyphen-bulgarian",
+"key": "hyphen-bulgarian",
+"category": "Permissive"
+},
+"i2p-gpl-java-exception": {
+"spdx": "i2p-gpl-java-exception",
+"key": "i2p-gpl-java-exception",
+"category": "Copyleft Limited"
+},
+"ibm-pibs": {
+"spdx": "IBM-pibs",
+"key": "ibm-pibs",
+"category": "Permissive"
+},
+"icu": {
+"spdx": "ICU",
+"key": "x11",
+"category": "Permissive"
+},
+"iec-code-components-eula": {
+"spdx": "IEC-Code-Components-EULA",
+"key": "iec-code-components-eula",
+"category": "Permissive"
+},
+"ijg": {
+"spdx": "IJG",
+"key": "ijg",
+"category": "Permissive"
+},
+"ijg-short": {
+"spdx": "IJG-short",
+"key": "ijg-short",
+"category": "Permissive"
+},
+"imagemagick": {
+"spdx": "ImageMagick",
+"key": "imagemagick",
+"category": "Permissive"
+},
+"imatix": {
+"spdx": "iMatix",
+"key": "sfl-license",
+"category": "Permissive"
+},
+"imlib2": {
+"spdx": "Imlib2",
+"key": "imlib2",
+"category": "Copyleft Limited"
+},
+"independent-modules-exception": {
+"spdx": "Independent-modules-exception",
+"key": "independent-module-linking-exception",
+"category": "Copyleft Limited"
+},
+"info-zip": {
+"spdx": "Info-ZIP",
+"key": "info-zip",
+"category": "Permissive"
+},
+"informatica": {
+"spdx": "Informatica",
+"key": "informatica",
+"category": "Permissive"
+},
+"inner-net-2.0": {
+"spdx": "Inner-Net-2.0",
+"key": "inner-net-2.0",
+"category": "Permissive"
+},
+"innosetup": {
+"spdx": "InnoSetup",
+"key": "inno-setup",
+"category": "Permissive"
+},
+"intel": {
+"spdx": "Intel",
+"key": "intel-bsd-export-control",
+"category": "Permissive"
+},
+"intel-acpi": {
+"spdx": "Intel-ACPI",
+"key": "intel-acpi",
+"category": "Permissive"
+},
+"interbase-1.0": {
+"spdx": "Interbase-1.0",
+"key": "interbase-1.0",
+"category": "Copyleft"
+},
+"ipa": {
+"spdx": "IPA",
+"key": "ipa-font",
+"category": "Copyleft Limited"
+},
+"ipl-1.0": {
+"spdx": "IPL-1.0",
+"key": "ibmpl-1.0",
+"category": "Copyleft Limited"
+},
+"isc": {
+"spdx": "ISC",
+"key": "isc",
+"category": "Permissive"
+},
+"isc-veillard": {
+"spdx": "ISC-Veillard",
+"key": "mit-veillard-variant",
+"category": "Permissive"
+},
+"iso-permission": {
+"spdx": "ISO-permission",
+"key": "iso-8879",
+"category": "Permissive"
+},
+"jam": {
+"spdx": "Jam",
+"key": "jam",
+"category": "Permissive"
+},
+"jasper-2.0": {
+"spdx": "JasPer-2.0",
+"key": "jasper-2.0",
+"category": "Permissive"
+},
+"jove": {
+"spdx": "jove",
+"key": "jove",
+"category": "Permissive"
+},
+"jpl-image": {
+"spdx": "JPL-image",
+"key": "jpl-image",
+"category": "Source-available"
+},
+"jpnic": {
+"spdx": "JPNIC",
+"key": "jpnic-idnkit",
+"category": "Permissive"
+},
+"json": {
+"spdx": "JSON",
+"key": "json",
+"category": "Permissive"
+},
+"kastrup": {
+"spdx": "Kastrup",
+"key": "kastrup",
+"category": "Permissive"
+},
+"kazlib": {
+"spdx": "Kazlib",
+"key": "kazlib",
+"category": "Permissive"
+},
+"kicad-libraries-exception": {
+"spdx": "KiCad-libraries-exception",
+"key": "kicad-libraries-exception",
+"category": "Copyleft Limited"
+},
+"knuth-ctan": {
+"spdx": "Knuth-CTAN",
+"key": "knuth-ctan",
+"category": "Permissive"
+},
+"kvirc-openssl-exception": {
+"spdx": "kvirc-openssl-exception",
+"key": "kvirc-openssl-exception",
+"category": "Copyleft Limited"
+},
+"lal-1.2": {
+"spdx": "LAL-1.2",
+"key": "lal-1.2",
+"category": "Copyleft"
+},
+"lal-1.3": {
+"spdx": "LAL-1.3",
+"key": "lal-1.3",
+"category": "Copyleft"
+},
+"latex2e": {
+"spdx": "Latex2e",
+"key": "latex2e",
+"category": "Permissive"
+},
+"latex2e-translated-notice": {
+"spdx": "Latex2e-translated-notice",
+"key": "latex2e-translated-notice",
+"category": "Permissive"
+},
+"leptonica": {
+"spdx": "Leptonica",
+"key": "leptonica",
+"category": "Permissive"
+},
+"lgpl-2.0": {
+"spdx": "LGPL-2.0",
+"key": "lgpl-2.0",
+"category": "Copyleft Limited"
+},
+"lgpl-2.0+": {
+"spdx": "LGPL-2.0+",
+"key": "lgpl-2.0-plus",
+"category": "Copyleft Limited"
+},
+"lgpl-2.0-only": {
+"spdx": "LGPL-2.0-only",
+"key": "lgpl-2.0",
+"category": "Copyleft Limited"
+},
+"lgpl-2.0-or-later": {
+"spdx": "LGPL-2.0-or-later",
+"key": "lgpl-2.0-plus",
+"category": "Copyleft Limited"
+},
+"lgpl-2.1": {
+"spdx": "LGPL-2.1",
+"key": "lgpl-2.1",
+"category": "Copyleft Limited"
+},
+"lgpl-2.1+": {
+"spdx": "LGPL-2.1+",
+"key": "lgpl-2.1-plus",
+"category": "Copyleft Limited"
+},
+"lgpl-2.1-only": {
+"spdx": "LGPL-2.1-only",
+"key": "lgpl-2.1",
+"category": "Copyleft Limited"
+},
+"lgpl-2.1-or-later": {
+"spdx": "LGPL-2.1-or-later",
+"key": "lgpl-2.1-plus",
+"category": "Copyleft Limited"
+},
+"lgpl-3.0": {
+"spdx": "LGPL-3.0",
+"key": "lgpl-3.0",
+"category": "Copyleft Limited"
+},
+"lgpl-3.0+": {
+"spdx": "LGPL-3.0+",
+"key": "lgpl-3.0-plus",
+"category": "Copyleft Limited"
+},
+"lgpl-3.0-linking-exception": {
+"spdx": "LGPL-3.0-linking-exception",
+"key": "lgpl-3.0-linking-exception",
+"category": "Copyleft Limited"
+},
+"lgpl-3.0-only": {
+"spdx": "LGPL-3.0-only",
+"key": "lgpl-3.0",
+"category": "Copyleft Limited"
+},
+"lgpl-3.0-or-later": {
+"spdx": "LGPL-3.0-or-later",
+"key": "lgpl-3.0-plus",
+"category": "Copyleft Limited"
+},
+"lgpllr": {
+"spdx": "LGPLLR",
+"key": "lgpllr",
+"category": "Copyleft Limited"
+},
+"libpng": {
+"spdx": "Libpng",
+"key": "libpng",
+"category": "Permissive"
+},
+"libpng-1.6.35": {
+"spdx": "libpng-1.6.35",
+"key": "libpng-1.6.35",
+"category": "Permissive"
+},
+"libpng-2.0": {
+"spdx": "libpng-2.0",
+"key": "libpng-v2",
+"category": "Permissive"
+},
+"libpri-openh323-exception": {
+"spdx": "libpri-OpenH323-exception",
+"key": "libpri-openh323-exception",
+"category": "Copyleft"
+},
+"libselinux-1.0": {
+"spdx": "libselinux-1.0",
+"key": "selinux-nsa-declaration-1.0",
+"category": "Public Domain"
+},
+"libtiff": {
+"spdx": "libtiff",
+"key": "x11-tiff",
+"category": "Permissive"
+},
+"libtool-exception": {
+"spdx": "Libtool-exception",
+"key": "libtool-exception-2.0",
+"category": "Copyleft Limited"
+},
+"libutil-david-nugent": {
+"spdx": "libutil-David-Nugent",
+"key": "libutil-david-nugent",
+"category": "Permissive"
+},
+"liliq-p-1.1": {
+"spdx": "LiLiQ-P-1.1",
+"key": "liliq-p-1.1",
+"category": "Copyleft Limited"
+},
+"liliq-r-1.1": {
+"spdx": "LiLiQ-R-1.1",
+"key": "liliq-r-1.1",
+"category": "Copyleft Limited"
+},
+"liliq-rplus-1.1": {
+"spdx": "LiLiQ-Rplus-1.1",
+"key": "liliq-rplus-1.1",
+"category": "Copyleft"
+},
+"linux-man-pages-1-para": {
+"spdx": "Linux-man-pages-1-para",
+"key": "linux-man-pages-1-para",
+"category": "Copyleft Limited"
+},
+"linux-man-pages-copyleft": {
+"spdx": "Linux-man-pages-copyleft",
+"key": "verbatim-manual",
+"category": "Copyleft"
+},
+"linux-man-pages-copyleft-2-para": {
+"spdx": "Linux-man-pages-copyleft-2-para",
+"key": "linux-man-pages-2-para",
+"category": "Copyleft Limited"
+},
+"linux-man-pages-copyleft-var": {
+"spdx": "Linux-man-pages-copyleft-var",
+"key": "linux-man-pages-copyleft-var",
+"category": "Copyleft Limited"
+},
+"linux-openib": {
+"spdx": "Linux-OpenIB",
+"key": "linux-openib",
+"category": "Permissive"
+},
+"linux-syscall-note": {
+"spdx": "Linux-syscall-note",
+"key": "linux-syscall-exception-gpl",
+"category": "Copyleft Limited"
+},
+"llgpl": {
+"spdx": "LLGPL",
+"key": "llgpl",
+"category": "Copyleft Limited"
+},
+"llvm-exception": {
+"spdx": "LLVM-exception",
+"key": "llvm-exception",
+"category": "Permissive"
+},
+"loop": {
+"spdx": "LOOP",
+"key": "loop",
+"category": "Permissive"
+},
+"lpd-document": {
+"spdx": "LPD-document",
+"key": "peter-deutsch-document",
+"category": "Permissive"
+},
+"lpl-1.0": {
+"spdx": "LPL-1.0",
+"key": "lucent-pl-1.0",
+"category": "Copyleft Limited"
+},
+"lpl-1.02": {
+"spdx": "LPL-1.02",
+"key": "lucent-pl-1.02",
+"category": "Copyleft Limited"
+},
+"lppl-1.0": {
+"spdx": "LPPL-1.0",
+"key": "lppl-1.0",
+"category": "Copyleft"
+},
+"lppl-1.1": {
+"spdx": "LPPL-1.1",
+"key": "lppl-1.1",
+"category": "Copyleft"
+},
+"lppl-1.2": {
+"spdx": "LPPL-1.2",
+"key": "lppl-1.2",
+"category": "Copyleft"
+},
+"lppl-1.3a": {
+"spdx": "LPPL-1.3a",
+"key": "lppl-1.3a",
+"category": "Copyleft"
+},
+"lppl-1.3c": {
+"spdx": "LPPL-1.3c",
+"key": "lppl-1.3c",
+"category": "Copyleft"
+},
+"lsof": {
+"spdx": "lsof",
+"key": "purdue-bsd",
+"category": "Permissive"
+},
+"lucida-bitmap-fonts": {
+"spdx": "Lucida-Bitmap-Fonts",
+"key": "bigelow-holmes",
+"category": "Permissive"
+},
+"lzma-exception": {
+"spdx": "LZMA-exception",
+"key": "lzma-cpl-exception",
+"category": "Copyleft Limited"
+},
+"lzma-sdk-9.11-to-9.20": {
+"spdx": "LZMA-SDK-9.11-to-9.20",
+"key": "lzma-sdk-9.11-to-9.20",
+"category": "Public Domain"
+},
+"lzma-sdk-9.22": {
+"spdx": "LZMA-SDK-9.22",
+"key": "lzma-sdk-9.22",
+"category": "Public Domain"
+},
+"mackerras-3-clause": {
+"spdx": "Mackerras-3-Clause",
+"key": "paul-mackerras-new",
+"category": "Permissive"
+},
+"mackerras-3-clause-acknowledgment": {
+"spdx": "Mackerras-3-Clause-acknowledgment",
+"key": "paul-mackerras",
+"category": "Permissive"
+},
+"magaz": {
+"spdx": "magaz",
+"key": "magaz",
+"category": "Permissive"
+},
+"mailprio": {
+"spdx": "mailprio",
+"key": "mailprio",
+"category": "Permissive"
+},
+"makeindex": {
+"spdx": "MakeIndex",
+"key": "makeindex",
+"category": "Copyleft"
+},
+"man2html": {
+"spdx": "man2html",
+"key": "man2html",
+"category": "Permissive"
+},
+"martin-birgmeier": {
+"spdx": "Martin-Birgmeier",
+"key": "martin-birgmeier",
+"category": "Permissive"
+},
+"mcphee-slideshow": {
+"spdx": "McPhee-slideshow",
+"key": "mcphee-slideshow",
+"category": "Permissive"
+},
+"metamail": {
+"spdx": "metamail",
+"key": "metamail",
+"category": "Permissive"
+},
+"mif-exception": {
+"spdx": "mif-exception",
+"key": "mif-exception",
+"category": "Copyleft Limited"
+},
+"minpack": {
+"spdx": "Minpack",
+"key": "minpack",
+"category": "Permissive"
+},
+"mips": {
+"spdx": "MIPS",
+"key": "mips",
+"category": "Permissive"
+},
+"miros": {
+"spdx": "MirOS",
+"key": "mir-os",
+"category": "Permissive"
+},
+"mit": {
+"spdx": "MIT",
+"key": "mit",
+"category": "Permissive"
+},
+"mit-0": {
+"spdx": "MIT-0",
+"key": "mit-0",
+"category": "Permissive"
+},
+"mit-advertising": {
+"spdx": "MIT-advertising",
+"key": "enlightenment",
+"category": "Permissive"
+},
+"mit-click": {
+"spdx": "MIT-Click",
+"key": "click-license",
+"category": "Permissive"
+},
+"mit-cmu": {
+"spdx": "MIT-CMU",
+"key": "cmu-uc",
+"category": "Permissive"
+},
+"mit-enna": {
+"spdx": "MIT-enna",
+"key": "enna",
+"category": "Permissive"
+},
+"mit-feh": {
+"spdx": "MIT-feh",
+"key": "mit-ack",
+"category": "Permissive"
+},
+"mit-festival": {
+"spdx": "MIT-Festival",
+"key": "freetts",
+"category": "Permissive"
+},
+"mit-khronos-old": {
+"spdx": "MIT-Khronos-old",
+"key": "mit-khronos-old",
+"category": "Permissive"
+},
+"mit-modern-variant": {
+"spdx": "MIT-Modern-Variant",
+"key": "mit-modern",
+"category": "Permissive"
+},
+"mit-open-group": {
+"spdx": "MIT-open-group",
+"key": "x11-opengroup",
+"category": "Permissive"
+},
+"mit-stk": {
+"spdx": "MIT-STK",
+"key": "synthesis-toolkit",
+"category": "Permissive"
+},
+"mit-testregex": {
+"spdx": "MIT-testregex",
+"key": "mit-testregex",
+"category": "Permissive"
+},
+"mit-wu": {
+"spdx": "MIT-Wu",
+"key": "mit-addition",
+"category": "Permissive"
+},
+"mitnfa": {
+"spdx": "MITNFA",
+"key": "mit-no-false-attribs",
+"category": "Permissive"
+},
+"mmixware": {
+"spdx": "MMIXware",
+"key": "mmixware",
+"category": "Permissive"
+},
+"mmpl-1.0.1": {
+"spdx": "MMPL-1.0.1",
+"key": "minecraft-mod",
+"category": "Proprietary Free"
+},
+"motosoto": {
+"spdx": "Motosoto",
+"key": "motosoto-0.9.1",
+"category": "Copyleft"
+},
+"mpeg-ssg": {
+"spdx": "MPEG-SSG",
+"key": "mpeg-ssg",
+"category": "Permissive"
+},
+"mpi-permissive": {
+"spdx": "mpi-permissive",
+"key": "mpi-permissive",
+"category": "Permissive"
+},
+"mpich2": {
+"spdx": "mpich2",
+"key": "mpich",
+"category": "Permissive"
+},
+"mpl-1.0": {
+"spdx": "MPL-1.0",
+"key": "mpl-1.0",
+"category": "Copyleft Limited"
+},
+"mpl-1.1": {
+"spdx": "MPL-1.1",
+"key": "mpl-1.1",
+"category": "Copyleft Limited"
+},
+"mpl-2.0": {
+"spdx": "MPL-2.0",
+"key": "mpl-2.0",
+"category": "Copyleft Limited"
+},
+"mpl-2.0-no-copyleft-exception": {
+"spdx": "MPL-2.0-no-copyleft-exception",
+"key": "mpl-2.0-no-copyleft-exception",
+"category": "Copyleft Limited"
+},
+"mplus": {
+"spdx": "mplus",
+"key": "m-plus",
+"category": "Permissive"
+},
+"ms-lpl": {
+"spdx": "MS-LPL",
+"key": "ms-lpl",
+"category": "Permissive"
+},
+"ms-pl": {
+"spdx": "MS-PL",
+"key": "ms-pl",
+"category": "Permissive"
+},
+"ms-rl": {
+"spdx": "MS-RL",
+"key": "ms-rl",
+"category": "Copyleft Limited"
+},
+"mtll": {
+"spdx": "MTLL",
+"key": "mtll",
+"category": "Permissive"
+},
+"mulanpsl-1.0": {
+"spdx": "MulanPSL-1.0",
+"key": "mulanpsl-1.0",
+"category": "Permissive"
+},
+"mulanpsl-2.0": {
+"spdx": "MulanPSL-2.0",
+"key": "mulanpsl-2.0",
+"category": "Permissive"
+},
+"multics": {
+"spdx": "Multics",
+"key": "multics",
+"category": "Permissive"
+},
+"mup": {
+"spdx": "Mup",
+"key": "mup",
+"category": "Permissive"
+},
+"mvt-1.1": {
+"spdx": "MVT-1.1",
+"key": "mvt-1.1",
+"category": "Free Restricted"
+},
+"mxml-exception": {
+"spdx": "mxml-exception",
+"key": "apache-patent-exception",
+"category": "Permissive"
+},
+"naist-2003": {
+"spdx": "NAIST-2003",
+"key": "naist-2003",
+"category": "Permissive"
+},
+"nasa-1.3": {
+"spdx": "NASA-1.3",
+"key": "nasa-1.3",
+"category": "Copyleft Limited"
+},
+"naumen": {
+"spdx": "Naumen",
+"key": "naumen",
+"category": "Permissive"
+},
+"nbpl-1.0": {
+"spdx": "NBPL-1.0",
+"key": "nbpl-1.0",
+"category": "Copyleft Limited"
+},
+"ncbi-pd": {
+"spdx": "NCBI-PD",
+"key": "ncbi",
+"category": "Public Domain"
+},
+"ncgl-uk-2.0": {
+"spdx": "NCGL-UK-2.0",
+"key": "ncgl-uk-2.0",
+"category": "Non-Commercial"
+},
+"ncl": {
+"spdx": "NCL",
+"key": "fftpack-2004",
+"category": "Permissive"
+},
+"ncsa": {
+"spdx": "NCSA",
+"key": "uoi-ncsa",
+"category": "Permissive"
+},
+"net-snmp": {
+"spdx": "Net-SNMP",
+"key": "net-snmp",
+"category": "Permissive"
+},
+"netcdf": {
+"spdx": "NetCDF",
+"key": "netcdf",
+"category": "Permissive"
+},
+"newsletr": {
+"spdx": "Newsletr",
+"key": "newsletr",
+"category": "Permissive"
+},
+"ngpl": {
+"spdx": "NGPL",
+"key": "ngpl",
+"category": "Copyleft Limited"
+},
+"ngrep": {
+"spdx": "ngrep",
+"key": "ngrep",
+"category": "Permissive"
+},
+"nicta-1.0": {
+"spdx": "NICTA-1.0",
+"key": "nicta-psl",
+"category": "Permissive"
+},
+"nist-pd": {
+"spdx": "NIST-PD",
+"key": "nist-pd",
+"category": "Public Domain"
+},
+"nist-pd-fallback": {
+"spdx": "NIST-PD-fallback",
+"key": "nist-pd-fallback",
+"category": "Permissive"
+},
+"nist-pd-tnt": {
+"spdx": "NIST-PD-TNT",
+"key": "nist-pd-tnt",
+"category": "Public Domain"
+},
+"nist-software": {
+"spdx": "NIST-Software",
+"key": "nist-software",
+"category": "Permissive"
+},
+"nlod-1.0": {
+"spdx": "NLOD-1.0",
+"key": "nlod-1.0",
+"category": "Permissive"
+},
+"nlod-2.0": {
+"spdx": "NLOD-2.0",
+"key": "nlod-2.0",
+"category": "Permissive"
+},
+"nlpl": {
+"spdx": "NLPL",
+"key": "nlpl",
+"category": "Public Domain"
+},
+"nokia": {
+"spdx": "Nokia",
+"key": "nokos-1.0a",
+"category": "Copyleft Limited"
+},
+"nokia-qt-exception-1.1": {
+"spdx": "Nokia-Qt-exception-1.1",
+"key": "qt-lgpl-exception-1.1",
+"category": "Copyleft Limited"
+},
+"nosl": {
+"spdx": "NOSL",
+"key": "nosl-1.0",
+"category": "Copyleft Limited"
+},
+"noweb": {
+"spdx": "Noweb",
+"key": "noweb",
+"category": "Copyleft Limited"
+},
+"npl-1.0": {
+"spdx": "NPL-1.0",
+"key": "npl-1.0",
+"category": "Copyleft Limited"
+},
+"npl-1.1": {
+"spdx": "NPL-1.1",
+"key": "npl-1.1",
+"category": "Copyleft Limited"
+},
+"nposl-3.0": {
+"spdx": "NPOSL-3.0",
+"key": "nosl-3.0",
+"category": "Copyleft"
+},
+"nrl": {
+"spdx": "NRL",
+"key": "nrl",
+"category": "Permissive"
+},
+"ntia-pd": {
+"spdx": "NTIA-PD",
+"key": "ntia-pd",
+"category": "Public Domain"
+},
+"ntp": {
+"spdx": "NTP",
+"key": "mit-old-style-no-advert",
+"category": "Permissive"
+},
+"ntp-0": {
+"spdx": "NTP-0",
+"key": "ntp-0",
+"category": "Permissive"
+},
+"nunit": {
+"spdx": "Nunit",
+"key": "zlib-acknowledgement",
+"category": "Permissive"
+},
+"o-uda-1.0": {
+"spdx": "O-UDA-1.0",
+"key": "o-uda-1.0",
+"category": "Permissive"
+},
+"oar": {
+"spdx": "OAR",
+"key": "x11-oar",
+"category": "Permissive"
+},
+"ocaml-lgpl-linking-exception": {
+"spdx": "OCaml-LGPL-linking-exception",
+"key": "ocaml-lgpl-linking-exception",
+"category": "Copyleft Limited"
+},
+"occt-exception-1.0": {
+"spdx": "OCCT-exception-1.0",
+"key": "occt-exception-1.0",
+"category": "Copyleft Limited"
+},
+"occt-pl": {
+"spdx": "OCCT-PL",
+"key": "occt-pl",
+"category": "Copyleft Limited"
+},
+"oclc-2.0": {
+"spdx": "OCLC-2.0",
+"key": "oclc-2.0",
+"category": "Copyleft Limited"
+},
+"odbl-1.0": {
+"spdx": "ODbL-1.0",
+"key": "odbl-1.0",
+"category": "Copyleft"
+},
+"odc-by-1.0": {
+"spdx": "ODC-By-1.0",
+"key": "odc-by-1.0",
+"category": "Permissive"
+},
+"offis": {
+"spdx": "OFFIS",
+"key": "offis",
+"category": "Permissive"
+},
+"ofl-1.0": {
+"spdx": "OFL-1.0",
+"key": "ofl-1.0",
+"category": "Permissive"
+},
+"ofl-1.0-no-rfn": {
+"spdx": "OFL-1.0-no-RFN",
+"key": "ofl-1.0-no-rfn",
+"category": "Permissive"
+},
+"ofl-1.0-rfn": {
+"spdx": "OFL-1.0-RFN",
+"key": "ofl-1.0-rfn",
+"category": "Permissive"
+},
+"ofl-1.1": {
+"spdx": "OFL-1.1",
+"key": "ofl-1.1",
+"category": "Copyleft Limited"
+},
+"ofl-1.1-no-rfn": {
+"spdx": "OFL-1.1-no-RFN",
+"key": "ofl-1.1-no-rfn",
+"category": "Permissive"
+},
+"ofl-1.1-rfn": {
+"spdx": "OFL-1.1-RFN",
+"key": "ofl-1.1-rfn",
+"category": "Permissive"
+},
+"ogc-1.0": {
+"spdx": "OGC-1.0",
+"key": "ogc-1.0",
+"category": "Permissive"
+},
+"ogdl-taiwan-1.0": {
+"spdx": "OGDL-Taiwan-1.0",
+"key": "ogdl-taiwan-1.0",
+"category": "Permissive"
+},
+"ogl-canada-2.0": {
+"spdx": "OGL-Canada-2.0",
+"key": "can-ogl-2.0-en",
+"category": "Permissive"
+},
+"ogl-uk-1.0": {
+"spdx": "OGL-UK-1.0",
+"key": "ogl-uk-1.0",
+"category": "Permissive"
+},
+"ogl-uk-2.0": {
+"spdx": "OGL-UK-2.0",
+"key": "ogl-uk-2.0",
+"category": "Permissive"
+},
+"ogl-uk-3.0": {
+"spdx": "OGL-UK-3.0",
+"key": "ogl-uk-3.0",
+"category": "Permissive"
+},
+"ogtsl": {
+"spdx": "OGTSL",
+"key": "opengroup",
+"category": "Copyleft Limited"
+},
+"oldap-1.1": {
+"spdx": "OLDAP-1.1",
+"key": "openldap-1.1",
+"category": "Copyleft Limited"
+},
+"oldap-1.2": {
+"spdx": "OLDAP-1.2",
+"key": "openldap-1.2",
+"category": "Copyleft Limited"
+},
+"oldap-1.3": {
+"spdx": "OLDAP-1.3",
+"key": "openldap-1.3",
+"category": "Copyleft Limited"
+},
+"oldap-1.4": {
+"spdx": "OLDAP-1.4",
+"key": "openldap-1.4",
+"category": "Copyleft Limited"
+},
+"oldap-2.0": {
+"spdx": "OLDAP-2.0",
+"key": "openldap-2.0",
+"category": "Permissive"
+},
+"oldap-2.0.1": {
+"spdx": "OLDAP-2.0.1",
+"key": "openldap-2.0.1",
+"category": "Permissive"
+},
+"oldap-2.1": {
+"spdx": "OLDAP-2.1",
+"key": "openldap-2.1",
+"category": "Permissive"
+},
+"oldap-2.2": {
+"spdx": "OLDAP-2.2",
+"key": "openldap-2.2",
+"category": "Permissive"
+},
+"oldap-2.2.1": {
+"spdx": "OLDAP-2.2.1",
+"key": "openldap-2.2.1",
+"category": "Permissive"
+},
+"oldap-2.2.2": {
+"spdx": "OLDAP-2.2.2",
+"key": "openldap-2.2.2",
+"category": "Permissive"
+},
+"oldap-2.3": {
+"spdx": "OLDAP-2.3",
+"key": "openldap-2.3",
+"category": "Permissive"
+},
+"oldap-2.4": {
+"spdx": "OLDAP-2.4",
+"key": "openldap-2.4",
+"category": "Permissive"
+},
+"oldap-2.5": {
+"spdx": "OLDAP-2.5",
+"key": "openldap-2.5",
+"category": "Permissive"
+},
+"oldap-2.6": {
+"spdx": "OLDAP-2.6",
+"key": "openldap-2.6",
+"category": "Permissive"
+},
+"oldap-2.7": {
+"spdx": "OLDAP-2.7",
+"key": "openldap-2.7",
+"category": "Permissive"
+},
+"oldap-2.8": {
+"spdx": "OLDAP-2.8",
+"key": "openldap-2.8",
+"category": "Permissive"
+},
+"olfl-1.3": {
+"spdx": "OLFL-1.3",
+"key": "olfl-1.3",
+"category": "Permissive"
+},
+"oml": {
+"spdx": "OML",
+"key": "fastcgi-devkit",
+"category": "Permissive"
+},
+"openjdk-assembly-exception-1.0": {
+"spdx": "OpenJDK-assembly-exception-1.0",
+"key": "openjdk-assembly-exception-1.0",
+"category": "Copyleft Limited"
+},
+"openmdw-1.0": {
+"spdx": "OpenMDW-1.0",
+"key": "openmdw-1.0",
+"category": "Permissive"
+},
+"openpbs-2.3": {
+"spdx": "OpenPBS-2.3",
+"key": "openpbs-2.3",
+"category": "Non-Commercial"
+},
+"openssl": {
+"spdx": "OpenSSL",
+"key": "openssl-ssleay",
+"category": "Permissive"
+},
+"openssl-standalone": {
+"spdx": "OpenSSL-standalone",
+"key": "openssl",
+"category": "Permissive"
+},
+"openvision": {
+"spdx": "OpenVision",
+"key": "openvision",
+"category": "Permissive"
+},
+"openvpn-openssl-exception": {
+"spdx": "openvpn-openssl-exception",
+"key": "openvpn-openssl-exception",
+"category": "Copyleft Limited"
+},
+"opl-1.0": {
+"spdx": "OPL-1.0",
+"key": "open-public",
+"category": "Copyleft Limited"
+},
+"opl-uk-3.0": {
+"spdx": "OPL-UK-3.0",
+"key": "opl-uk-3.0",
+"category": "Permissive"
+},
+"opubl-1.0": {
+"spdx": "OPUBL-1.0",
+"key": "openpub",
+"category": "Permissive"
+},
+"osc-1.0": {
+"spdx": "OSC-1.0",
+"key": "osc-1.0",
+"category": "Permissive"
+},
+"oset-pl-2.1": {
+"spdx": "OSET-PL-2.1",
+"key": "oset-pl-2.1",
+"category": "Copyleft Limited"
+},
+"osl-1.0": {
+"spdx": "OSL-1.0",
+"key": "osl-1.0",
+"category": "Copyleft"
+},
+"osl-1.1": {
+"spdx": "OSL-1.1",
+"key": "osl-1.1",
+"category": "Copyleft"
+},
+"osl-2.0": {
+"spdx": "OSL-2.0",
+"key": "osl-2.0",
+"category": "Copyleft"
+},
+"osl-2.1": {
+"spdx": "OSL-2.1",
+"key": "osl-2.1",
+"category": "Copyleft"
+},
+"osl-3.0": {
+"spdx": "OSL-3.0",
+"key": "osl-3.0",
+"category": "Copyleft"
+},
+"ossp": {
+"spdx": "OSSP",
+"key": "ossp",
+"category": "Permissive"
+},
+"padl": {
+"spdx": "PADL",
+"key": "padl",
+"category": "Permissive"
+},
+"paratype-free-font-1.3": {
+"spdx": "ParaType-Free-Font-1.3",
+"key": "paratype-free-font-1.3",
+"category": "Permissive"
+},
+"parity-6.0.0": {
+"spdx": "Parity-6.0.0",
+"key": "parity-6.0.0",
+"category": "Copyleft"
+},
+"parity-7.0.0": {
+"spdx": "Parity-7.0.0",
+"key": "parity-7.0.0",
+"category": "Copyleft"
+},
+"pcre2-exception": {
+"spdx": "PCRE2-exception",
+"key": "pcre2-exception",
+"category": "Unstated License"
+},
+"pddl-1.0": {
+"spdx": "PDDL-1.0",
+"key": "pddl-1.0",
+"category": "Public Domain"
+},
+"php-3.0": {
+"spdx": "PHP-3.0",
+"key": "php-3.0",
+"category": "Permissive"
+},
+"php-3.01": {
+"spdx": "PHP-3.01",
+"key": "php-3.01",
+"category": "Permissive"
+},
+"pixar": {
+"spdx": "Pixar",
+"key": "pixar",
+"category": "Permissive"
+},
+"pkgconf": {
+"spdx": "pkgconf",
+"key": "mit-taylor-variant",
+"category": "Permissive"
+},
+"plexus": {
+"spdx": "Plexus",
+"key": "dom4j",
+"category": "Permissive"
+},
+"pnmstitch": {
+"spdx": "pnmstitch",
+"key": "pnmstitch",
+"category": "Permissive"
+},
+"polyform-noncommercial-1.0.0": {
+"spdx": "PolyForm-Noncommercial-1.0.0",
+"key": "polyform-noncommercial-1.0.0",
+"category": "Non-Commercial"
+},
+"polyform-small-business-1.0.0": {
+"spdx": "PolyForm-Small-Business-1.0.0",
+"key": "polyform-small-business-1.0.0",
+"category": "Source-available"
+},
+"polyparse-exception": {
+"spdx": "polyparse-exception",
+"key": "clause-6-exception-lgpl-2.1",
+"category": "Copyleft Limited"
+},
+"postgresql": {
+"spdx": "PostgreSQL",
+"key": "postgresql",
+"category": "Permissive"
+},
+"ppl": {
+"spdx": "PPL",
+"key": "ppl",
+"category": "Copyleft"
+},
+"ps-or-pdf-font-exception-20170817": {
+"spdx": "PS-or-PDF-font-exception-20170817",
+"key": "ps-or-pdf-font-exception-20170817",
+"category": "Copyleft Limited"
+},
+"psf-2.0": {
+"spdx": "PSF-2.0",
+"key": "psf-2.0",
+"category": "Permissive"
+},
+"psfrag": {
+"spdx": "psfrag",
+"key": "psfrag",
+"category": "Permissive"
+},
+"psutils": {
+"spdx": "psutils",
+"key": "psutils",
+"category": "Permissive"
+},
+"python-2.0": {
+"spdx": "Python-2.0",
+"key": "python",
+"category": "Permissive"
+},
+"python-2.0.1": {
+"spdx": "Python-2.0.1",
+"key": "python-2.0.1",
+"category": "Permissive"
+},
+"python-ldap": {
+"spdx": "python-ldap",
+"key": "python-ldap",
+"category": "Permissive"
+},
+"qhull": {
+"spdx": "Qhull",
+"key": "qhull",
+"category": "Copyleft Limited"
+},
+"qpl-1.0": {
+"spdx": "QPL-1.0",
+"key": "qpl-1.0",
+"category": "Copyleft Limited"
+},
+"qpl-1.0-inria-2004": {
+"spdx": "QPL-1.0-INRIA-2004",
+"key": "qpl-1.0-inria-2004",
+"category": "Copyleft Limited"
+},
+"qpl-1.0-inria-2004-exception": {
+"spdx": "QPL-1.0-INRIA-2004-exception",
+"key": "inria-linking-exception",
+"category": "Copyleft Limited"
+},
+"qt-gpl-exception-1.0": {
+"spdx": "Qt-GPL-exception-1.0",
+"key": "qt-gpl-exception-1.0",
+"category": "Copyleft Limited"
+},
+"qt-lgpl-exception-1.1": {
+"spdx": "Qt-LGPL-exception-1.1",
+"key": "qt-lgpl-exception-1.1",
+"category": "Copyleft Limited"
+},
+"qwt-exception-1.0": {
+"spdx": "Qwt-exception-1.0",
+"key": "qwt-exception-1.0",
+"category": "Copyleft Limited"
+},
+"radvd": {
+"spdx": "radvd",
+"key": "radvd",
+"category": "Permissive"
+},
+"rdisc": {
+"spdx": "Rdisc",
+"key": "rdisc",
+"category": "Permissive"
+},
+"rhecos-1.1": {
+"spdx": "RHeCos-1.1",
+"key": "ecosrh-1.1",
+"category": "Copyleft"
+},
+"romic-exception": {
+"spdx": "romic-exception",
+"key": "linking-exception-agpl-3.0",
+"category": "Copyleft Limited"
+},
+"rpl-1.1": {
+"spdx": "RPL-1.1",
+"key": "rpl-1.1",
+"category": "Copyleft Limited"
+},
+"rpl-1.5": {
+"spdx": "RPL-1.5",
+"key": "rpl-1.5",
+"category": "Copyleft Limited"
+},
+"rpsl-1.0": {
+"spdx": "RPSL-1.0",
+"key": "rpsl-1.0",
+"category": "Copyleft Limited"
+},
+"rrdtool-floss-exception-2.0": {
+"spdx": "RRDtool-FLOSS-exception-2.0",
+"key": "rrdtool-floss-exception-2.0",
+"category": "Copyleft Limited"
+},
+"rsa-md": {
+"spdx": "RSA-MD",
+"key": "rsa-md5",
+"category": "Permissive"
+},
+"rscpl": {
+"spdx": "RSCPL",
+"key": "ricoh-1.0",
+"category": "Copyleft Limited"
+},
+"rsync-linking-exception": {
+"spdx": "rsync-linking-exception",
+"key": "rsync-linking-exception",
+"category": "Copyleft Limited"
+},
+"ruby": {
+"spdx": "Ruby",
+"key": "ruby",
+"category": "Copyleft Limited"
+},
+"ruby-pty": {
+"spdx": "Ruby-pty",
+"key": "ruby-pty",
+"category": "Permissive"
+},
+"sane-exception": {
+"spdx": "SANE-exception",
+"key": "sane-exception-2.0-plus",
+"category": "Copyleft Limited"
+},
+"sax-pd": {
+"spdx": "SAX-PD",
+"key": "sax-pd",
+"category": "Public Domain"
+},
+"sax-pd-2.0": {
+"spdx": "SAX-PD-2.0",
+"key": "sax-pd-2.0",
+"category": "Public Domain"
+},
+"saxpath": {
+"spdx": "Saxpath",
+"key": "saxpath",
+"category": "Permissive"
+},
+"scea": {
+"spdx": "SCEA",
+"key": "scea-1.0",
+"category": "Permissive"
+},
+"schemereport": {
+"spdx": "SchemeReport",
+"key": "schemereport",
+"category": "Permissive"
+},
+"sendmail": {
+"spdx": "Sendmail",
+"key": "sendmail",
+"category": "Permissive"
+},
+"sendmail-8.23": {
+"spdx": "Sendmail-8.23",
+"key": "sendmail-8.23",
+"category": "Copyleft Limited"
+},
+"sendmail-open-source-1.1": {
+"spdx": "Sendmail-Open-Source-1.1",
+"key": "sendmail-open-source-1.1",
+"category": "Permissive"
+},
+"sgi-b-1.0": {
+"spdx": "SGI-B-1.0",
+"key": "sgi-fslb-1.0",
+"category": "Free Restricted"
+},
+"sgi-b-1.1": {
+"spdx": "SGI-B-1.1",
+"key": "sgi-freeb-1.1",
+"category": "Permissive"
+},
+"sgi-b-2.0": {
+"spdx": "SGI-B-2.0",
+"key": "sgi-freeb-2.0",
+"category": "Permissive"
+},
+"sgi-opengl": {
+"spdx": "SGI-OpenGL",
+"key": "x11-opengl",
+"category": "Permissive"
+},
+"sgmlug-pm": {
+"spdx": "SGMLUG-PM",
+"key": "sgmlug",
+"category": "Permissive"
+},
+"sgp4": {
+"spdx": "SGP4",
+"key": "sgp4",
+"category": "Permissive"
+},
+"shl-0.5": {
+"spdx": "SHL-0.5",
+"key": "shl-0.5",
+"category": "Permissive"
+},
+"shl-0.51": {
+"spdx": "SHL-0.51",
+"key": "shl-0.51",
+"category": "Permissive"
+},
+"shl-2.0": {
+"spdx": "SHL-2.0",
+"key": "shl-2.0",
+"category": "Permissive"
+},
+"shl-2.1": {
+"spdx": "SHL-2.1",
+"key": "shl-2.1",
+"category": "Permissive"
+},
+"simpl-2.0": {
+"spdx": "SimPL-2.0",
+"key": "simpl-2.0",
+"category": "Copyleft"
+},
+"simple-library-usage-exception": {
+"spdx": "Simple-Library-Usage-exception",
+"key": "simple-library-usage-exception",
+"category": "Copyleft Limited"
+},
+"sissl": {
+"spdx": "SISSL",
+"key": "sun-sissl-1.1",
+"category": "Proprietary Free"
+},
+"sissl-1.2": {
+"spdx": "SISSL-1.2",
+"key": "sun-sissl-1.2",
+"category": "Proprietary Free"
+},
+"sl": {
+"spdx": "SL",
+"key": "sl",
+"category": "Permissive"
+},
+"sleepycat": {
+"spdx": "Sleepycat",
+"key": "sleepycat",
+"category": "Copyleft"
+},
+"smail-gpl": {
+"spdx": "SMAIL-GPL",
+"key": "smail-gpl",
+"category": "Copyleft"
+},
+"smlnj": {
+"spdx": "SMLNJ",
+"key": "standard-ml-nj",
+"category": "Permissive"
+},
+"smppl": {
+"spdx": "SMPPL",
+"key": "smppl",
+"category": "Copyleft Limited"
+},
+"snia": {
+"spdx": "SNIA",
+"key": "snia",
+"category": "Copyleft"
+},
+"snprintf": {
+"spdx": "snprintf",
+"key": "snprintf",
+"category": "Permissive"
+},
+"sofa": {
+"spdx": "SOFA",
+"key": "sofa",
+"category": "Proprietary Free"
+},
+"softsurfer": {
+"spdx": "softSurfer",
+"key": "softsurfer",
+"category": "Permissive"
+},
+"soundex": {
+"spdx": "Soundex",
+"key": "soundex",
+"category": "Permissive"
+},
+"spelling-provider-lgpl-exception": {
+"spdx": "Spelling-Provider-LGPL-exception",
+"key": "spelling-provider-lgpl-exception",
+"category": "Copyleft Limited"
+},
+"spencer-86": {
+"spdx": "Spencer-86",
+"key": "regexp",
+"category": "Permissive"
+},
+"spencer-94": {
+"spdx": "Spencer-94",
+"key": "hs-regexp",
+"category": "Permissive"
+},
+"spencer-99": {
+"spdx": "Spencer-99",
+"key": "henry-spencer-1999",
+"category": "Permissive"
+},
+"spl-1.0": {
+"spdx": "SPL-1.0",
+"key": "spl-1.0",
+"category": "Copyleft Limited"
+},
+"sqlitestudio-openssl-exception": {
+"spdx": "sqlitestudio-OpenSSL-exception",
+"key": "sqlitestudio-openssl-exception",
+"category": "Copyleft Limited"
+},
+"ssh-keyscan": {
+"spdx": "ssh-keyscan",
+"key": "ssh-keyscan",
+"category": "Permissive"
+},
+"ssh-openssh": {
+"spdx": "SSH-OpenSSH",
+"key": "openssh",
+"category": "Permissive"
+},
+"ssh-short": {
+"spdx": "SSH-short",
+"key": "tatu-ylonen",
+"category": "Permissive"
+},
+"ssleay-standalone": {
+"spdx": "SSLeay-standalone",
+"key": "ssleay-windows",
+"category": "Permissive"
+},
+"sspl-1.0": {
+"spdx": "SSPL-1.0",
+"key": "mongodb-sspl-1.0",
+"category": "Source-available"
+},
+"standardml-nj": {
+"spdx": "StandardML-NJ",
+"key": "standard-ml-nj",
+"category": "Permissive"
+},
+"stunnel-exception": {
+"spdx": "stunnel-exception",
+"key": "stunnel-exception",
+"category": "Copyleft Limited"
+},
+"sugarcrm-1.1.3": {
+"spdx": "SugarCRM-1.1.3",
+"key": "sugarcrm-1.1.3",
+"category": "Copyleft"
+},
+"sul-1.0": {
+"spdx": "SUL-1.0",
+"key": "sustainable-use-1.0",
+"category": "Non-Commercial"
+},
+"sun-ppp": {
+"spdx": "Sun-PPP",
+"key": "sun-ppp",
+"category": "Permissive"
+},
+"sun-ppp-2000": {
+"spdx": "Sun-PPP-2000",
+"key": "sun-ppp-2000",
+"category": "Permissive"
+},
+"sunpro": {
+"spdx": "SunPro",
+"key": "sunpro",
+"category": "Permissive"
+},
+"swi-exception": {
+"spdx": "SWI-exception",
+"key": "swi-exception",
+"category": "Copyleft Limited"
+},
+"swift-exception": {
+"spdx": "Swift-exception",
+"key": "apple-runtime-library-exception",
+"category": "Permissive"
+},
+"swl": {
+"spdx": "SWL",
+"key": "swl",
+"category": "Permissive"
+},
+"swrule": {
+"spdx": "swrule",
+"key": "swrule",
+"category": "Permissive"
+},
+"symlinks": {
+"spdx": "Symlinks",
+"key": "symlinks",
+"category": "Public Domain"
+},
+"tapr-ohl-1.0": {
+"spdx": "TAPR-OHL-1.0",
+"key": "tapr-ohl-1.0",
+"category": "Copyleft Limited"
+},
+"tcl": {
+"spdx": "TCL",
+"key": "tcl",
+"category": "Permissive"
+},
+"tcp-wrappers": {
+"spdx": "TCP-wrappers",
+"key": "tcp-wrappers",
+"category": "Permissive"
+},
+"tekhvc": {
+"spdx": "TekHVC",
+"key": "tekhvc",
+"category": "Permissive"
+},
+"termreadkey": {
+"spdx": "TermReadKey",
+"key": "term-readkey",
+"category": "Permissive"
+},
+"texinfo-exception": {
+"spdx": "Texinfo-exception",
+"key": "tex-exception",
+"category": "Copyleft Limited"
+},
+"tgppl-1.0": {
+"spdx": "TGPPL-1.0",
+"key": "tgppl-1.0",
+"category": "Copyleft"
+},
+"thirdeye": {
+"spdx": "ThirdEye",
+"key": "thirdeye",
+"category": "Permissive"
+},
+"threeparttable": {
+"spdx": "threeparttable",
+"key": "threeparttable",
+"category": "Permissive"
+},
+"tmate": {
+"spdx": "TMate",
+"key": "tmate",
+"category": "Copyleft"
+},
+"torque-1.1": {
+"spdx": "TORQUE-1.1",
+"key": "torque-1.1",
+"category": "Copyleft Limited"
+},
+"tosl": {
+"spdx": "TOSL",
+"key": "tosl",
+"category": "Copyleft"
+},
+"tpdl": {
+"spdx": "TPDL",
+"key": "tpdl",
+"category": "Permissive"
+},
+"tpl-1.0": {
+"spdx": "TPL-1.0",
+"key": "thor-pl",
+"category": "Copyleft Limited"
+},
+"trustedqsl": {
+"spdx": "TrustedQSL",
+"key": "trustedqsl",
+"category": "Permissive"
+},
+"ttwl": {
+"spdx": "TTWL",
+"key": "ttwl",
+"category": "Permissive"
+},
+"ttyp0": {
+"spdx": "TTYP0",
+"key": "ttyp0",
+"category": "Permissive"
+},
+"tu-berlin-1.0": {
+"spdx": "TU-Berlin-1.0",
+"key": "tu-berlin",
+"category": "Permissive"
+},
+"tu-berlin-2.0": {
+"spdx": "TU-Berlin-2.0",
+"key": "tu-berlin-2.0",
+"category": "Permissive"
+},
+"u-boot-exception-2.0": {
+"spdx": "u-boot-exception-2.0",
+"key": "u-boot-exception-2.0",
+"category": "Copyleft Limited"
+},
+"ubdl-exception": {
+"spdx": "UBDL-exception",
+"key": "ubdl",
+"category": "Copyleft Limited"
+},
+"ubuntu-font-1.0": {
+"spdx": "Ubuntu-font-1.0",
+"key": "ubuntu-font-1.0",
+"category": "Copyleft Limited"
+},
+"ucar": {
+"spdx": "UCAR",
+"key": "ucar",
+"category": "Permissive"
+},
+"ucl-1.0": {
+"spdx": "UCL-1.0",
+"key": "ucl-1.0",
+"category": "Copyleft Limited"
+},
+"ulem": {
+"spdx": "ulem",
+"key": "ulem",
+"category": "Permissive"
+},
+"umich-merit": {
+"spdx": "UMich-Merit",
+"key": "umich-merit",
+"category": "Permissive"
+},
+"unicode-3.0": {
+"spdx": "Unicode-3.0",
+"key": "unicode-v3",
+"category": "Permissive"
+},
+"unicode-dfs-2015": {
+"spdx": "Unicode-DFS-2015",
+"key": "unicode-dfs-2015",
+"category": "Permissive"
+},
+"unicode-dfs-2016": {
+"spdx": "Unicode-DFS-2016",
+"key": "unicode-dfs-2016",
+"category": "Permissive"
+},
+"unicode-tou": {
+"spdx": "Unicode-TOU",
+"key": "unicode-tou",
+"category": "Proprietary Free"
+},
+"universal-foss-exception-1.0": {
+"spdx": "Universal-FOSS-exception-1.0",
+"key": "universal-foss-exception-1.0",
+"category": "Copyleft Limited"
+},
+"unixcrypt": {
+"spdx": "UnixCrypt",
+"key": "unixcrypt",
+"category": "Permissive"
+},
+"unlicense": {
+"spdx": "Unlicense",
+"key": "unlicense",
+"category": "Public Domain"
+},
+"unlicense-libtelnet": {
+"spdx": "Unlicense-libtelnet",
+"key": "unlicense-libtelnet",
+"category": "Public Domain"
+},
+"unlicense-libwhirlpool": {
+"spdx": "Unlicense-libwhirlpool",
+"key": "unlicense-libwhirlpool",
+"category": "Public Domain"
+},
+"unrar": {
+"spdx": "UnRAR",
+"key": "unrar",
+"category": "Source-available"
+},
+"upl-1.0": {
+"spdx": "UPL-1.0",
+"key": "upl-1.0",
+"category": "Permissive"
+},
+"urt-rle": {
+"spdx": "URT-RLE",
+"key": "urt-rle",
+"category": "Copyleft Limited"
+},
+"verbatim-man-pages": {
+"spdx": "Verbatim-man-pages",
+"key": "verbatim-manual",
+"category": "Copyleft"
+},
+"vim": {
+"spdx": "Vim",
+"key": "vim",
+"category": "Copyleft"
+},
+"vixie-cron": {
+"spdx": "Vixie-Cron",
+"key": "vixie-cron",
+"category": "Permissive"
+},
+"vostrom": {
+"spdx": "VOSTROM",
+"key": "vostrom",
+"category": "Copyleft"
+},
+"vsftpd-openssl-exception": {
+"spdx": "vsftpd-openssl-exception",
+"key": "vsftpd-openssl-exception",
+"category": "Copyleft Limited"
+},
+"vsl-1.0": {
+"spdx": "VSL-1.0",
+"key": "vsl-1.0",
+"category": "Permissive"
+},
+"w3c": {
+"spdx": "W3C",
+"key": "w3c",
+"category": "Permissive"
+},
+"w3c-19980720": {
+"spdx": "W3C-19980720",
+"key": "w3c-software-19980720",
+"category": "Permissive"
+},
+"w3c-20150513": {
+"spdx": "W3C-20150513",
+"key": "w3c-software-doc-20150513",
+"category": "Permissive"
+},
+"w3m": {
+"spdx": "w3m",
+"key": "w3m",
+"category": "Permissive"
+},
+"watcom-1.0": {
+"spdx": "Watcom-1.0",
+"key": "sybase",
+"category": "Proprietary Free"
+},
+"widget-workshop": {
+"spdx": "Widget-Workshop",
+"key": "widget-workshop",
+"category": "Permissive"
+},
+"wordnet": {
+"spdx": "WordNet",
+"key": "wordnet",
+"category": "Permissive"
+},
+"wsuipa": {
+"spdx": "Wsuipa",
+"key": "wsuipa",
+"category": "Permissive"
+},
+"wtfnmfpl": {
+"spdx": "WTFNMFPL",
+"key": "wtfnmfpl-1.0",
+"category": "Permissive"
+},
+"wtfpl": {
+"spdx": "WTFPL",
+"key": "wtfpl-2.0",
+"category": "Public Domain"
+},
+"wwl": {
+"spdx": "wwl",
+"key": "wwl",
+"category": "Permissive"
+},
+"wxwindows": {
+"spdx": "wxWindows",
+"key": "wxwindows",
+"category": "Copyleft Limited"
+},
+"wxwindows-exception-3.1": {
+"spdx": "WxWindows-exception-3.1",
+"key": "wxwindows-exception-3.1",
+"category": "Copyleft Limited"
+},
+"x11": {
+"spdx": "X11",
+"key": "x11-xconsortium",
+"category": "Permissive"
+},
+"x11-distribute-modifications-variant": {
+"spdx": "X11-distribute-modifications-variant",
+"key": "x11-fsf",
+"category": "Permissive"
+},
+"x11-no-permit-persons": {
+"spdx": "X11-no-permit-persons",
+"key": "x11-no-permit-persons",
+"category": "Permissive"
+},
+"x11-swapped": {
+"spdx": "X11-swapped",
+"key": "x11-swapped",
+"category": "Permissive"
+},
+"x11vnc-openssl-exception": {
+"spdx": "x11vnc-openssl-exception",
+"key": "openssl-exception-gpl-2.0",
+"category": "Copyleft"
+},
+"xdebug-1.03": {
+"spdx": "Xdebug-1.03",
+"key": "xdebug-1.03",
+"category": "Permissive"
+},
+"xerox": {
+"spdx": "Xerox",
+"key": "mit-export-control",
+"category": "Permissive"
+},
+"xfig": {
+"spdx": "Xfig",
+"key": "mit-xfig",
+"category": "Permissive"
+},
+"xfree86-1.1": {
+"spdx": "XFree86-1.1",
+"key": "xfree86-1.1",
+"category": "Permissive"
+},
+"xinetd": {
+"spdx": "xinetd",
+"key": "xinetd",
+"category": "Permissive"
+},
+"xkeyboard-config-zinoviev": {
+"spdx": "xkeyboard-config-Zinoviev",
+"key": "xkeyboard-config-zinoviev",
+"category": "Permissive"
+},
+"xlock": {
+"spdx": "xlock",
+"key": "libpbm",
+"category": "Permissive"
+},
+"xnet": {
+"spdx": "Xnet",
+"key": "xnet",
+"category": "Permissive"
+},
+"xpp": {
+"spdx": "xpp",
+"key": "indiana-extreme-1.2",
+"category": "Permissive"
+},
+"xskat": {
+"spdx": "XSkat",
+"key": "xskat",
+"category": "Permissive"
+},
+"xzoom": {
+"spdx": "xzoom",
+"key": "xzoom",
+"category": "Permissive"
+},
+"ypl-1.0": {
+"spdx": "YPL-1.0",
+"key": "ypl-1.0",
+"category": "Copyleft Limited"
+},
+"ypl-1.1": {
+"spdx": "YPL-1.1",
+"key": "ypl-1.1",
+"category": "Copyleft"
+},
+"zed": {
+"spdx": "Zed",
+"key": "zed",
+"category": "Permissive"
+},
+"zeeff": {
+"spdx": "Zeeff",
+"key": "zeeff",
+"category": "Permissive"
+},
+"zend-2.0": {
+"spdx": "Zend-2.0",
+"key": "zend-2.0",
+"category": "Permissive"
+},
+"zimbra-1.3": {
+"spdx": "Zimbra-1.3",
+"key": "zimbra-1.3",
+"category": "Copyleft Limited"
+},
+"zimbra-1.4": {
+"spdx": "Zimbra-1.4",
+"key": "zimbra-1.4",
+"category": "Copyleft Limited"
+},
+"zlib": {
+"spdx": "Zlib",
+"key": "zlib",
+"category": "Permissive"
+},
+"zlib-acknowledgement": {
+"spdx": "zlib-acknowledgement",
+"key": "zlib-acknowledgement",
+"category": "Permissive"
+},
+"zpl-1.1": {
+"spdx": "ZPL-1.1",
+"key": "zpl-1.1",
+"category": "Permissive"
+},
+"zpl-2.0": {
+"spdx": "ZPL-2.0",
+"key": "zpl-2.0",
+"category": "Permissive"
+},
+"zpl-2.1": {
+"spdx": "ZPL-2.1",
+"key": "zpl-2.1",
+"category": "Permissive"
+}
+}
+}
