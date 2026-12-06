@@ -885,9 +885,11 @@
 
       const nodes = root.descendants();
       const [left, right] = d3.extent(nodes, node => node.x);
-      const width = Math.max(panel.chart.clientWidth, right - left + SIDE_MARGIN);
-      const height = root.height * LEVEL_SPACING + 100;
-      const viewLeft = (left + right - width) / 2;
+      // Provisional size; it's widened below once the labels can be measured.
+      let width = Math.max(panel.chart.clientWidth, right - left + SIDE_MARGIN);
+      let height = root.height * LEVEL_SPACING + 100;
+      let viewLeft = (left + right - width) / 2;
+      const bottom = root.height * LEVEL_SPACING + 55;
 
       const svg = d3.select(panel.chart)
         .select("svg")
@@ -995,6 +997,24 @@
       toggles.append("text").attr("x", -22).attr("y", 4).text(d => nodePrefix(d.data));
 
       highlightPath(panel);
+
+      // Hover labels are hidden but still laid out, so measure every label and
+      // grow the drawing (and so the scroll area) until each one fits in full.
+      let labelLeft = left - SIDE_MARGIN / 2;
+      let labelRight = right + SIDE_MARGIN / 2;
+      let top = -45;
+      groups.selectAll(".card text").each(function () {
+        const node = d3.select(this.closest("g.node")).datum();
+        const box = this.getBBox();
+        labelLeft = Math.min(labelLeft, node.x + box.x - 6);
+        labelRight = Math.max(labelRight, node.x + box.x + box.width + 6);
+        top = Math.min(top, node.y + box.y - 6);
+      });
+      width = Math.max(panel.chart.clientWidth, labelRight - labelLeft);
+      // Center on the dots when there's room, without cutting off a label.
+      viewLeft = Math.min(labelLeft, Math.max(labelRight - width, (left + right - width) / 2));
+      height = bottom - top;
+      svg.attr("width", width).attr("height", height).attr("viewBox", [viewLeft, top, width, height]);
 
       // Keep the clicked node in view when expanding a branch changes the layout.
       if (anchor) {
