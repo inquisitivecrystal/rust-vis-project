@@ -133,8 +133,8 @@
       stroke: black;
     }
 
-    .node.optional circle {
-        fill: #cbd5e1;
+    .node.optional .card circle {
+      stroke-dasharray: 3 2;
     }
 
     .node-label {
@@ -193,6 +193,21 @@
     .feature-list label[hidden] { display: none; }
     .feature-list .implied { font-style: italic; }
     .feature-list .implied::after { content: " · implied"; font-size: 12px; }
+    #color-controls { display: flex; flex-wrap: wrap; gap: 12px 32px; align-items: flex-start; margin-bottom: 14px; }
+    .color-mode { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding: 0; border: 0; }
+    .color-mode legend { padding: 0; margin-bottom: 6px; font-weight: 650; }
+    .color-mode label { display: flex; gap: 6px; align-items: baseline; margin: 0; font-weight: 400; }
+    .color-mode input { flex: none; width: auto; padding: 0; }
+    .color-legend { font-size: 13px; }
+    .color-legend .caption { margin-bottom: 4px; }
+    .legend-row { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: flex-start; }
+    .ramp { position: relative; width: 320px; max-width: 100%; padding-bottom: 20px; }
+    .ramp-bar { height: 12px; border: 1px solid black; border-radius: 3px; }
+    .ramp-tick { position: absolute; top: 15px; transform: translateX(-50%); white-space: nowrap; }
+    .ramp-tick:first-of-type { transform: none; }
+    .ramp-tick:last-of-type { transform: translateX(-100%); }
+    .swatch { display: flex; gap: 6px; align-items: center; }
+    .swatch::before { content: ""; width: 12px; height: 12px; border: 1px solid black; border-radius: 50%; background: var(--fill); }
     .feature-list .default-toggle { grid-column: 1 / -1; font-weight: 650; border-bottom: 1px solid black; padding-bottom: 4px; margin-bottom: 4px; }
   </style>
 </head>
@@ -203,9 +218,17 @@
     <p id="summary" aria-live="polite"></p>
     <p>
       Hover over a point to see its crate name and version. Underlined names indicate shared dependency versions.
-      Shaded points and dashed links indicate optional dependencies. Click a point for details below its graph. Use + or − to expand or collapse its branch.
+      Dashed outlines and dashed links indicate optional dependencies. Point colors follow the option chosen under “Color points by”. Click a point for details below its graph. Use + or − to expand or collapse its branch.
       Open “Root features” under a search bar to turn the root crate’s features on or off; the tree and comparison update to match.
     </p>
+
+    <div id="color-controls">
+      <fieldset class="color-mode">
+        <legend>Color points by</legend>
+        <label><input type="radio" name="color-mode" value="activity" checked> Last repository commit</label>
+      </fieldset>
+      <div class="color-legend" aria-live="polite"></div>
+    </div>
 
     <div id="search-bars" role="group" aria-label="Crate search"></div>
     <div id="panels"></div>
@@ -785,6 +808,8 @@
         if (panel.selection !== selection) return;
         const release = file.versions?.[version] ?? {};
         const crate = file.crate ?? {};
+        const repoEntry = await loadRepoEntry(node.id).catch(() => null);
+        if (panel.selection !== selection) return;
         body.replaceChildren();
         const description = document.createElement("p");
         description.textContent = release.description ?? "";
@@ -799,6 +824,8 @@
           ["Minimum Rust version", release.rust_version],
           ["Rust edition", release.edition],
           ["Yanked", release.yanked == null ? null : release.yanked ? "Yes" : "No"],
+          ["Repository last commit", repoEntry?.last_commit?.slice(0, 10)],
+          ["Repository archived", repoEntry?.archived == null ? null : repoEntry.archived ? "Yes" : "No"],
           ["Direct dependency versions", Array.isArray(release.deps)
             ? new Set(release.deps.map(dep => dep.to).filter(Boolean)).size : null]
         ];
@@ -872,6 +899,13 @@
 
       svg.selectAll("*").remove();
 
+      const noDataId = panel.chart.closest(".panel").id + "-no-data";
+      const hatch = svg.append("defs").append("pattern").attr("id", noDataId)
+        .attr("patternUnits", "userSpaceOnUse").attr("width", 4).attr("height", 4)
+        .attr("patternTransform", "rotate(45)");
+      hatch.append("rect").attr("width", 4).attr("height", 4).attr("fill", "white");
+      hatch.append("rect").attr("width", 1.2).attr("height", 4).attr("fill", "#9a9a9a");
+
       // Draw links first so they sit behind the node cards.
       const linkShape = d3.linkVertical()
         .x(node => node.x)
@@ -911,11 +945,22 @@
       const cards = button(groups.append("g").attr("class", "card"),
         item => item.more ? toggleNode(panel, item) : showDetails(panel, item),
         d => d.data.more ? d.data.id : "Details for " + d.data.id);
-      cards.append("title").text(d => d.data.id);
+      cards.append("title").text(d => d.data.more ? d.data.id : nodeTitle(d.data.id));
       const points = cards.filter(d => !d.data.more);
-      points.append("circle").attr("r", 8);
-      points.append("text").attr("class", "node-label").attr("y", -17)
-        .text(d => d.data.id);
+      points.append("circle").attr("r", 8).style("fill", d => {
+        const fill = nodeFill(d.data.id);
+        return fill === NO_DATA_FILL ? `url(#${noDataId})` : fill;
+      });
+      // Hover label: the node ID, with the color mode's value on a second line.
+      // Lines stack upward so the last one sits just above the dot.
+      points.append("text").attr("class", "node-label")
+        .each(function (d) {
+          const lines = nodeLabelLines(d.data.id);
+          d3.select(this).selectAll("tspan").data(lines).join("tspan")
+            .attr("x", 0)
+            .attr("y", (_, i) => -17 - (lines.length - 1 - i) * 14)
+            .text(line => line);
+        });
 
       // Paging is an action, so keep its label visible.
       cards.filter(d => d.data.more).append("text").attr("y", 4)
@@ -950,6 +995,8 @@
 
       // Find out which dots on screen have children, then redraw so the
       // ones that can't be expanded show no toggle.
+      loadColors(nodes.filter(node => !node.data.more).map(node => node.data.id));
+
       const unknown = nodes.map(node => node.data)
         .filter(node => !node.more && !node.children && !node.loading && !node.loadFailed);
       if (unknown.length) {
@@ -958,6 +1005,160 @@
           .then(() => { if (panel.root === current) renderTree(panel); });
       }
     }
+
+    // ---- Point colors ----
+    // Each mode loads one value per node ID (cached), maps it to a fill, describes
+    // it for tooltips, and draws its own legend. Add a mode here and a matching
+    // radio button in #color-controls.
+    // Missing data gets a hatched fill so it can't be mistaken for any color in
+    // a ramp. Each panel's SVG defines the pattern under its own ID.
+    const NO_DATA_FILL = "no-data";
+    const LOADING_FILL = "white";
+    const NO_DATA_CSS = "repeating-linear-gradient(45deg, white 0 2px, #9a9a9a 2px 3px)";
+
+    async function loadRepoEntry(id) {
+      const file = await loadCrateFile(crateOf(id));
+      const key = file.versions?.[versionOf(id)]?.repo?.key;
+      if (!key) return null;
+      const host = key.slice(0, key.indexOf(":"));
+      const owner = key.slice(key.indexOf(":") + 1).split("/")[0];
+      const entries = await loadJson(`data/repos/${host}/${encodeURIComponent(owner)}.json`);
+      return entries[key] ?? null;
+    }
+
+    // Days are counted to when the repository was fetched, not to today, so
+    // colors don't drift as the data ages.
+    // One color per legend mark, evenly spaced: deep green (a commit in the last
+    // couple of days) through medium and light green to a light grey (inactive).
+    // Most of the range goes to the first month, where most repositories fall.
+    // Each step changes in lightness as well as color, so neighbouring steps
+    // stay apart for colorblind readers too (checked with the dataviz validator).
+    const ACTIVITY_TICKS = [[2, "≤ 2 days"], [7, "1 week"], [30, "1 month"], [365, "≥ 1 year"]];
+    const ACTIVITY_STOPS = ["#0a7a30", "#36b257", "#9bdb7a", "#dcdcdc"];
+    const ACTIVITY_STALE = ACTIVITY_STOPS.at(-1);
+    const activityScale = d3.scaleLinear()
+      .domain(ACTIVITY_TICKS.map(([days]) => days))
+      .range(ACTIVITY_TICKS.map((_, i) => i / (ACTIVITY_TICKS.length - 1)))
+      .clamp(true);
+    const activityRamp = d3.piecewise(d3.interpolateLab, ACTIVITY_STOPS);
+
+    function describeAge(days) {
+      if (days < 1) return "less than a day";
+      if (days < 1.5) return "1 day";
+      if (days < 60) return `${Math.round(days)} days`;
+      if (days < 730) return `${Math.round(days / 30.44)} months`;
+      return `${(days / 365.25).toFixed(1)} years`;
+    }
+
+    const COLOR_MODES = {
+      activity: {
+        cache: new Map(),
+        async load(id) {
+          const entry = await loadRepoEntry(id);
+          if (!entry?.last_commit || !entry.fetched_at) return null;
+          return {
+            lastCommit: entry.last_commit,
+            days: Math.max(0, (new Date(entry.fetched_at) - new Date(entry.last_commit)) / 864e5),
+            archived: entry.archived === true
+          };
+        },
+        fill(info) {
+          if (!info) return NO_DATA_FILL;
+          return info.archived ? ACTIVITY_STALE : activityRamp(activityScale(info.days));
+        },
+        describe(info) {
+          if (!info) return "no repository commit data";
+          return `last commit ${describeAge(info.days)} before data collection` +
+            (info.archived ? " (archived)" : "");
+        },
+        // Short form for the label shown on hover.
+        label(info) {
+          if (!info) return "no commit data";
+          return `${describeAge(info.days)} since last commit` + (info.archived ? ", archived" : "");
+        },
+        legend(container) {
+          const caption = document.createElement("div");
+          caption.className = "caption";
+          caption.textContent = "Time from the repository’s last commit to data collection (GitHub only)";
+          const ramp = document.createElement("div");
+          ramp.className = "ramp";
+          const bar = document.createElement("div");
+          bar.className = "ramp-bar";
+          bar.style.background = `linear-gradient(to right, ${d3.range(0, 1.01, 0.1).map(activityRamp).join(", ")})`;
+          ramp.append(bar);
+          for (const [days, text] of ACTIVITY_TICKS) {
+            const tick = document.createElement("span");
+            tick.className = "ramp-tick";
+            tick.style.left = `${activityScale(days) * 100}%`;
+            tick.textContent = text;
+            ramp.append(tick);
+          }
+          const swatches = [["Archived", ACTIVITY_STALE], ["No data (no GitHub repository, or not found)", NO_DATA_FILL]]
+            .map(([text, fill]) => {
+              const swatch = document.createElement("span");
+              swatch.className = "swatch";
+              swatch.style.setProperty("--fill", fill === NO_DATA_FILL ? NO_DATA_CSS : fill);
+              swatch.textContent = text;
+              return swatch;
+            });
+          const row = document.createElement("div");
+          row.className = "legend-row";
+          row.append(ramp, ...swatches);
+          container.append(caption, row);
+        }
+      }
+    };
+
+    let colorMode = "activity";
+    const colorPending = new Set();
+
+    function colorInfo(id) {
+      const cache = COLOR_MODES[colorMode].cache;
+      return cache.has(id) ? { known: true, value: cache.get(id) } : { known: false };
+    }
+
+    function nodeFill(id) {
+      const info = colorInfo(id);
+      return info.known ? COLOR_MODES[colorMode].fill(info.value) : LOADING_FILL;
+    }
+
+    function nodeLabelLines(id) {
+      const info = colorInfo(id);
+      return info.known ? [id, COLOR_MODES[colorMode].label(info.value)] : [id];
+    }
+
+    function nodeTitle(id) {
+      const info = colorInfo(id);
+      return info.known ? `${id} — ${COLOR_MODES[colorMode].describe(info.value)}` : id;
+    }
+
+    // Load color values for the given IDs, then redraw both panels once.
+    function loadColors(ids) {
+      const mode = COLOR_MODES[colorMode];
+      const fresh = ids.filter(id => !mode.cache.has(id) && !colorPending.has(colorMode + "\0" + id));
+      if (!fresh.length) return;
+      const modeName = colorMode;
+      fresh.forEach(id => colorPending.add(modeName + "\0" + id));
+      Promise.all(fresh.map(id => mode.load(id).catch(() => null).then(value => {
+        mode.cache.set(id, value);
+        colorPending.delete(modeName + "\0" + id);
+      }))).then(() => {
+        if (modeName === colorMode) panels.forEach(panel => panel.root && renderTree(panel));
+      });
+    }
+
+    function showColorLegend() {
+      const container = document.querySelector(".color-legend");
+      container.replaceChildren();
+      COLOR_MODES[colorMode].legend(container);
+    }
+
+    document.querySelector(".color-mode").addEventListener("change", event => {
+      colorMode = event.target.value;
+      showColorLegend();
+      panels.forEach(panel => panel.root && renderTree(panel));
+    });
+    showColorLegend();
 
     // Change these names to choose the crates shown when the page opens.
     const panels = [
