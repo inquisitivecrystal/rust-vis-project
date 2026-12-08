@@ -5,274 +5,451 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rust crate comparison</title>
   <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500..900&family=Hanken+Grotesk:wght@400..700&display=swap">
 
   <style>
-    * {
-      box-sizing: border-box;
+    /* An indigo band holds the title and the two crate names. Everything you
+       read closely (legend, key, trees, details) is dark text on white, so the
+       legend's colors match the points exactly. The interface has no accent
+       color, so the data's colors are the only color on the page. */
+    :root {
+      --indigo: #141933;
+      --on-indigo: #f2f3fa;
+      --on-indigo-muted: #b4bad8;
+      --on-indigo-line: rgba(255, 255, 255, .18);
+      --on-indigo-line-strong: rgba(255, 255, 255, .5);
+
+      --page: #ffffff;
+      --surface: #ffffff;
+      --ink: #141933;
+      --ink-muted: #4f5776;
+      --rule: #dde1ec;
+      --link: #aab2c8;
+      --hover: #f2f3f8;
+
+      --display: "Big Shoulders Display", "Arial Narrow", sans-serif;
+      --font: "Hanken Grotesk", system-ui, sans-serif;
+      --focus: var(--ink);
+      color-scheme: light;
+      accent-color: var(--ink);
     }
+
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      background: #F2F2F2;
-      color: black;
-      font: 16px system-ui, sans-serif;
+      background: var(--page);
+      color: var(--ink);
+      font: 16px/1.5 var(--font);
+      font-variant-numeric: tabular-nums;
     }
 
-    main {
-      max-width: 1700px;
-      margin: auto;
-      padding: clamp(16px, 3vw, 48px);
+    :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    ::selection { background: var(--ink); color: white; }
+    [hidden] { display: none !important; }
+    .visually-hidden {
+      position: absolute; width: 1px; height: 1px; overflow: hidden;
+      clip: rect(0 0 0 0); white-space: nowrap;
     }
 
-    h1 {
-      margin: 0 0 12px;
-      font-size: clamp(28px, 4vw, 50px);
-      letter-spacing: -0.05em;
+    .page {
+      max-width: 1760px;
+      margin: 0 auto;
+      padding: 0 clamp(16px, 3vw, 40px);
+    }
+    main.page, .page > main { padding-bottom: 56px; }
+
+    /* ---- Buttons: outlined pills; ghost on the indigo band ---- */
+    .button, .chip {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 7px 14px;
+      border: 1px solid var(--rule); border-radius: 999px;
+      background: var(--surface); color: var(--ink);
+      font: 600 14px/1.2 var(--font);
+      cursor: pointer;
+    }
+    .button:hover, .chip:hover { border-color: var(--ink); }
+    .hero .button, .hero .chip {
+      background: transparent; color: var(--on-indigo); border-color: var(--on-indigo-line);
+    }
+    .hero .button:hover, .hero .chip:hover {
+      border-color: var(--on-indigo-line-strong); background: rgba(255, 255, 255, .06);
     }
 
-    p {
-      line-height: 1.5;
+    /* ---- Indigo band: title and the two crates ---- */
+    .hero {
+      --focus: var(--on-indigo);
+      background: var(--indigo);
+      color: var(--on-indigo);
+      color-scheme: dark;
+    }
+    .hero ::selection { background: var(--on-indigo); color: var(--indigo); }
+    /* Popovers inside the band are white again. */
+    .hero .feature-popover, .hero .suggestions {
+      --focus: var(--ink);
+      color: var(--ink);
+      color-scheme: light;
+    }
+    .hero .feature-popover .button { background: var(--surface); color: var(--ink); border-color: var(--rule); }
+    .hero .feature-popover .button:hover { border-color: var(--ink); background: var(--surface); }
+
+    .topbar {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
+      padding: 22px 0 0;
+    }
+    .wordmark { margin: 0; font: 800 24px/1 var(--display); letter-spacing: .01em; }
+    .data-note { color: var(--on-indigo-muted); font-size: 14px; }
+
+    .matchup {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      gap: 28px;
+      align-items: center;
+      padding: 30px 0 34px;
     }
 
-    /* Each panel gets half the page and scrolls independently. */
-    #search-bars,
+    .crate-field { min-width: 0; position: relative; }
+    .field-label { display: block; color: var(--on-indigo-muted); font-size: 14px; margin-bottom: 4px; }
+    .crate-form { display: flex; align-items: center; gap: 14px; }
+
+    /* The name box grows with its text, so Load sits right after the name. */
+    .picker { position: relative; flex: 0 1 auto; min-width: 0; }
+    .crate-input {
+      width: 100%;
+      field-sizing: content;
+      min-width: 3ch;
+      padding: 0 0 2px;
+      border: 0; border-bottom: 2px solid transparent;
+      background: transparent; color: var(--on-indigo);
+      font: 800 clamp(48px, 6.4vw, 104px)/.95 var(--display);
+      text-overflow: ellipsis;
+      caret-color: var(--on-indigo);
+    }
+    .crate-input:hover { border-bottom-color: var(--on-indigo-line); }
+    .crate-input:focus { outline: none; border-bottom-color: var(--on-indigo); }
+
+    .crate-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 10px; }
+    .status { margin: 0; color: var(--on-indigo-muted); }
+
+    .suggestions {
+      position: absolute; top: calc(100% + 6px); left: 0; z-index: 30;
+      width: max(100%, 300px); max-height: 18rem; overflow: auto; padding: 4px;
+      background: var(--surface); border-radius: 12px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, .35);
+      font-size: 16px;
+    }
+    .suggestions > div { padding: 7px 10px; border-radius: 8px; overflow-wrap: anywhere; color: var(--ink-muted); }
+    .suggestions [role="option"] { cursor: pointer; color: var(--ink); }
+    .suggestions [role="option"]:hover { background: var(--hover); }
+    .suggestions [aria-selected="true"] { background: var(--ink); color: white; }
+
+    /* The shared count sits in a ring, like a stamp between the two crates. */
+    .versus {
+      display: grid; place-items: center; align-content: center;
+      width: clamp(124px, 11vw, 168px); aspect-ratio: 1;
+      border: 1.5px solid var(--on-indigo-line-strong); border-radius: 50%;
+      text-align: center;
+    }
+    .versus-count { font: 800 clamp(40px, 4.4vw, 68px)/.9 var(--display); }
+    .versus-label { color: var(--on-indigo-muted); font-size: 13px; line-height: 1.25; max-width: 9em; margin-top: 4px; }
+
+    /* The second crate mirrors the first. */
+    .crate-field.right { text-align: right; }
+    .crate-field.right .crate-form { flex-direction: row-reverse; }
+    .crate-field.right .crate-input { text-align: right; }
+    .crate-field.right .crate-meta { justify-content: flex-end; }
+    .crate-field.right .feature-popover,
+    .crate-field.right .suggestions { left: auto; right: 0; }
+
+    /* ---- Feature menu: a popover under its chip ---- */
+    .features { position: relative; display: inline-block; text-align: left; }
+    .features summary { list-style: none; }
+    .features summary::-webkit-details-marker { display: none; }
+    .features summary::after {
+      content: ""; width: 6px; height: 6px; margin: -3px 0 0 2px;
+      border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg);
+    }
+    .features[open] summary::after { transform: rotate(225deg); margin-top: 3px; }
+    .feature-popover {
+      position: absolute; top: calc(100% + 8px); left: 0; z-index: 25;
+      width: min(440px, 86vw); padding: 12px;
+      background: var(--surface); border-radius: 14px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, .35);
+      font-size: 15px;
+    }
+    .feature-tools { display: flex; gap: 8px; margin-bottom: 10px; }
+    .feature-tools input {
+      flex: 1; min-width: 0; padding: 7px 12px;
+      border: 1px solid var(--rule); border-radius: 999px;
+      background: var(--surface); color: var(--ink); font: inherit;
+    }
+    .feature-tools input:focus { outline: none; border-color: var(--ink); }
+    .feature-list {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(11em, 1fr)); gap: 2px 14px;
+      max-height: 18rem; overflow: auto; margin: 0; padding: 0; border: 0;
+    }
+    .feature-list label {
+      display: flex; gap: 8px; align-items: baseline;
+      padding: 4px 6px; border-radius: 8px; overflow-wrap: anywhere; cursor: pointer;
+    }
+    .feature-list label:hover { background: var(--hover); }
+    .feature-list .default-toggle {
+      grid-column: 1 / -1; font-weight: 700;
+      border-bottom: 1px solid var(--rule); border-radius: 0; padding-bottom: 8px; margin-bottom: 6px;
+    }
+    .feature-list .implied span { color: var(--ink-muted); }
+    .feature-list .implied::after { content: "implied"; margin-left: auto; color: var(--ink-muted); font-size: 13px; }
+
+    /* ---- View bar: color choice and legend, kept in view while scrolling ---- */
+    .view-bar {
+      position: sticky; top: 0; z-index: 20;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px;
+      margin: 0 calc(-1 * clamp(16px, 3vw, 40px));
+      padding: 14px clamp(16px, 3vw, 40px);
+      background: color-mix(in srgb, var(--page) 94%, transparent);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .color-mode { display: flex; align-items: center; margin: 0; padding: 0; border: 0; }
+    .color-mode legend { float: left; margin-right: 12px; color: var(--ink-muted); }
+    .segmented {
+      display: inline-flex; padding: 3px; gap: 2px;
+      background: var(--hover); border: 1px solid var(--rule); border-radius: 999px;
+    }
+    .segmented label {
+      padding: 6px 16px; border-radius: 999px; cursor: pointer;
+      font-weight: 600; white-space: nowrap; color: var(--ink-muted);
+    }
+    .segmented label:hover { color: var(--ink); }
+    .segmented input { position: absolute; opacity: 0; pointer-events: none; }
+    .segmented label:has(input:checked) { background: var(--ink); color: white; }
+    .segmented label:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+    .color-legend { flex: 1 1 420px; font-size: 14px; min-width: 0; }
+    .color-legend .caption { color: var(--ink-muted); margin-bottom: 6px; }
+    .legend-row { display: flex; flex-wrap: wrap; gap: 6px 20px; align-items: flex-start; }
+    .ramp { position: relative; width: 340px; max-width: 100%; padding-bottom: 20px; }
+    .ramp-bar { height: 10px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(20, 25, 51, .2); }
+    .ramp-tick { position: absolute; top: 14px; transform: translateX(-50%); white-space: nowrap; }
+    .ramp-tick:first-of-type { transform: none; }
+    .ramp-tick:last-of-type { transform: translateX(-100%); }
+    .swatch { display: flex; gap: 7px; align-items: center; }
+    .swatch::before {
+      content: ""; flex: none; width: 13px; height: 13px; border-radius: 50%;
+      border: 1.25px solid var(--ink); background: var(--fill);
+    }
+    .license-key { display: flex; flex-wrap: wrap; gap: 5px 20px; max-width: 1100px; }
+    .license-key .swatch { white-space: nowrap; }
+    .license-key .rare { color: var(--ink-muted); }
+
+    .encoding-key {
+      display: flex; flex-wrap: wrap; gap: 6px 24px; margin: 0; padding: 14px 2px;
+      list-style: none; font-size: 14px; color: var(--ink-muted);
+    }
+    .encoding-key li { display: flex; align-items: center; gap: 8px; }
+    .encoding-key svg { flex: none; overflow: visible; color: var(--ink); }
+
+    /* ---- Tree panels ---- */
     #panels {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
+      gap: 18px;
     }
 
     .panel {
-      min-width: 0;
-      overflow: hidden;
-      background: white;
-      border: 1px solid black;
-      border-radius: 12px;
+      min-width: 0; overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--rule); border-radius: 18px;
     }
+    .panel-head {
+      display: flex; align-items: baseline; gap: 8px;
+      padding: 13px 20px; border-bottom: 1px solid var(--rule);
+    }
+    .panel-title { margin: 0; font-size: 17px; font-weight: 700; overflow-wrap: anywhere; }
+    .panel-title .version { font-weight: 400; color: var(--ink-muted); margin-left: 6px; }
+    .panel-hint { margin-left: auto; color: var(--ink-muted); font-size: 14px; white-space: nowrap; }
 
-    #search-bars { margin-bottom: 14px; }
-    .search-controls { min-width: 0; }
+    .chart { height: max(440px, 66vh); overflow: auto; }
+    .chart svg { display: block; }
 
-    .picker { position: relative; flex: 1; min-width: 0; }
-    .picker input { width: 100%; }
-    .suggestions {
-      position: absolute; top: 100%; left: 0; right: 0; z-index: 10;
-      max-height: 16rem; overflow: auto; background: white;
-      border: 1px solid black; border-radius: 5px;
-    }
-    .suggestions > div { padding: 6px 10px; overflow-wrap: anywhere; }
-    .suggestions [role="option"] { cursor: pointer; }
-    .suggestions [role="option"]:hover, .suggestions [aria-selected="true"] {
-      background: black; color: white;
-    }
+    /* ---- Tree marks ---- */
+    .link { fill: none; stroke: var(--link); stroke-width: 1.25; }
+    .link.optional { stroke-dasharray: 4 3; }
 
-    form {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    label {
-      display: block;
-      margin-bottom: 6px;
-      font-weight: 650;
-    }
-
-    input,
-    button {
-      padding: 6px 10px;
-      border: 1px solid black;
-      border-radius: 5px;
-      font: inherit;
-    }
-
-    input {
-      flex: 1;
-      min-width: 0;
-      width: 120px;
-    }
-
-    button {
-      background: black;
-      color: white;
-      cursor: pointer;
-    }
-
-    .status {
-      display: block;
-      min-height: 20px;
-      margin-top: 8px;
-      color: black;
-    }
-
-    .chart {
-      height: 62vh;
-      overflow: auto;
-    }
-
-    svg {
-      display: block;
-    }
-
-    .link {
-      fill: none;
-      stroke: black;
-    }
-
-    .link.optional {
-      stroke-dasharray: 4 3;
-    }
-
-    .node {
-      font: 12px system-ui, sans-serif;
-      text-anchor: middle;
-    }
-
-    .node circle {
-      fill: white;
-      stroke: black;
-    }
-
-    .node.optional .card circle {
-      stroke-dasharray: 3 2;
-    }
+    .node { font: 600 13px var(--font); text-anchor: middle; }
+    .node circle { fill: white; stroke: var(--ink); stroke-width: 1.25; }
+    .node.optional .card circle:not(.shared-ring) { stroke-dasharray: 3 2; }
+    .node .shared-ring { fill: none; stroke: var(--ink); stroke-width: 1; }
+    .slice { stroke: white; stroke-width: 0.8; }
 
     .node-label {
-      visibility: hidden;
-      pointer-events: none;
-      paint-order: stroke;
-      stroke: white;
-      stroke-width: 4px;
-      stroke-linejoin: round;
+      visibility: hidden; pointer-events: none;
+      fill: var(--ink);
+      paint-order: stroke; stroke: white; stroke-width: 4px; stroke-linejoin: round;
     }
+    .node-label .label-value { font-weight: 400; fill: var(--ink-muted); }
     .node:hover .node-label, .node:focus-within .node-label { visibility: visible; }
-    .node.shared .card text { text-decoration: underline; }
+    .node.shared .node-label .label-id { text-decoration: underline; }
 
-    .node[role="button"] {
-      cursor: pointer;
-    }
+    .node [role="button"] { cursor: pointer; }
+    .node .card:focus { outline: none; }
+    .node .card:focus-visible circle:not(.shared-ring) { stroke-width: 3; }
 
-    .node:focus circle {
-      stroke: black;
-      stroke-width: 3;
-    }
-     .panel-body > * { min-width: 0; }
-    .details { border-top: 1px solid black; padding: 18px; overflow-wrap: anywhere; }
-    .details h2 { margin-bottom: 6px; }
-    .details dl { display: grid; grid-template-columns: minmax(8em, 1fr) 1fr; gap: 10px; }
-    .details dt { color: black; }
-    .details dd { margin: 0; }
-    .details a { margin-right: 1em; color: black; }
-    :root { color-scheme: light; accent-color: black; }
-    input { background: white; color: black; }
-    :focus-visible { outline: 2px solid black; outline-offset: 2px; }
-    ::selection { background: black; color: white; }
-    .node.path-node .card circle { stroke: black; stroke-width: 2.5; }
-    .node.current-node .card circle { stroke: black; stroke-width: 4; }
-    .node.current-node .card text { font-weight: 700; }
-    .link.path-link { stroke: black; stroke-width: 3; }
-    .node.dimmed .card circle, .node.dimmed .branch-toggle circle { stroke-width: .6; }
-    .node.dimmed text { font-weight: 300; }
-    .node.dimmed:hover .card circle, .node.dimmed:focus-within .card circle { stroke-width: 1.5; }
-    .link.dimmed { stroke-width: .55; }
-    .node [role=button] { cursor: pointer; }
-    .node [role=button]:focus circle { stroke: black; stroke-width: 2; }
+    .branch-toggle circle { fill: var(--surface); stroke: var(--link); stroke-width: 1; }
+    .branch-toggle text { font: 700 13px var(--font); fill: var(--ink); }
+    .branch-toggle:hover circle { stroke: var(--ink); fill: var(--hover); }
+    .branch-toggle:focus { outline: none; }
+    .branch-toggle:focus-visible circle { stroke: var(--ink); stroke-width: 2; }
+    .more-link { fill: var(--ink); text-decoration: underline; font-weight: 600; }
 
-    .features { margin-top: 4px; }
-    .features summary { cursor: pointer; font-weight: 650; }
-    .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-    .feature-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
-    .feature-tools input { flex: 1; width: 120px; }
-    .feature-list {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(11em, 1fr)); gap: 2px 12px;
-      max-height: 14rem; overflow: auto; padding: 8px; margin: 0;
-      background: white; border: 1px solid black; border-radius: 5px;
+    /* Clicking a point traces its path to the root and fades everything else. */
+    .node.path-node .card circle:not(.shared-ring) { stroke-width: 2.5; }
+    .node.current-node .card circle:not(.shared-ring) { stroke-width: 3.5; }
+    .link.path-link { stroke: var(--ink); stroke-width: 2.5; }
+    .node.dimmed > g { opacity: .35; }
+    .node.dimmed:hover > g, .node.dimmed:focus-within > g { opacity: 1; }
+    .link.dimmed { opacity: .35; }
+
+    /* ---- Details ---- */
+    .details { border-top: 1px solid var(--rule); padding: 20px 22px 24px; overflow-wrap: anywhere; }
+    .details-head { display: flex; align-items: flex-start; gap: 12px; }
+    .details-head h3 { margin: 0; font-size: 22px; font-weight: 700; line-height: 1.25; }
+    .details-head .button { margin-left: auto; }
+    .metadata > p { margin: 6px 0 16px; max-width: 70ch; color: var(--ink-muted); }
+    .metadata dl {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 14px 20px; margin: 0 0 18px;
     }
-    .feature-list label { display: flex; gap: 6px; align-items: baseline; margin: 0; font-weight: 400; overflow-wrap: anywhere; }
-    .feature-list label input { flex: none; width: auto; padding: 0; }
-    .feature-list label[hidden] { display: none; }
-    .feature-list .implied { font-style: italic; }
-    .feature-list .implied::after { content: " · implied"; font-size: 12px; }
-    #color-controls { display: flex; flex-wrap: wrap; gap: 12px 32px; align-items: flex-start; margin-bottom: 14px; }
-    .color-mode { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding: 0; border: 0; }
-    .color-mode legend { padding: 0; margin-bottom: 6px; font-weight: 650; }
-    .color-mode label { display: flex; gap: 6px; align-items: baseline; margin: 0; font-weight: 400; }
-    .color-mode input { flex: none; width: auto; padding: 0; }
-    .color-legend { font-size: 13px; }
-    .color-legend .caption { margin-bottom: 4px; }
-    .legend-row { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: flex-start; }
-    .ramp { position: relative; width: 320px; max-width: 100%; padding-bottom: 20px; }
-    .ramp-bar { height: 12px; border: 1px solid black; border-radius: 3px; }
-    .ramp-tick { position: absolute; top: 15px; transform: translateX(-50%); white-space: nowrap; }
-    .ramp-tick:first-of-type { transform: none; }
-    .ramp-tick:last-of-type { transform: translateX(-100%); }
-    .swatch { display: flex; gap: 6px; align-items: center; }
-    .license-key { display: grid; grid-template-columns: repeat(auto-fill, minmax(13em, 1fr)); gap: 4px 20px; max-width: 760px; }
-    .license-key .rare { color: #555; }
-    .slice { stroke: white; stroke-width: 0.8; }
-    .swatch::before { content: ""; width: 12px; height: 12px; border: 1px solid black; border-radius: 50%; background: var(--fill); }
-    .feature-list .default-toggle { grid-column: 1 / -1; font-weight: 650; border-bottom: 1px solid black; padding-bottom: 4px; margin-bottom: 4px; }
+    .metadata dt { color: var(--ink-muted); font-size: 14px; }
+    .metadata dd { margin: 1px 0 0; font-weight: 600; }
+    .metadata a {
+      display: inline-flex; margin: 0 8px 6px 0; padding: 6px 14px;
+      border: 1px solid var(--rule); border-radius: 999px;
+      color: var(--ink); text-decoration: none; font-weight: 600;
+    }
+    .metadata a:hover { border-color: var(--ink); }
+
+    /* ---- Small screens: one column ---- */
+    @media (max-width: 900px) {
+      .matchup { grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 24px 0; }
+      .versus {
+        display: flex; gap: 10px; align-items: baseline; width: auto; aspect-ratio: auto;
+        border: 0; border-top: 1px solid var(--on-indigo-line); border-bottom: 1px solid var(--on-indigo-line);
+        border-radius: 0; padding: 10px 0; justify-content: flex-start; text-align: left;
+      }
+      .versus-count { font-size: 40px; }
+      .versus-label { max-width: none; font-size: 15px; }
+      .crate-field.right { text-align: left; }
+      .crate-field.right .crate-form { flex-direction: row; }
+      .crate-field.right .crate-input { text-align: left; }
+      .crate-field.right .crate-meta { justify-content: flex-start; }
+      .crate-field.right .feature-popover,
+      .crate-field.right .suggestions { left: 0; right: auto; }
+      #panels { grid-template-columns: minmax(0, 1fr); }
+      .view-bar { position: static; }
+      .panel-hint, .data-note { display: none; }
+    }
   </style>
 </head>
 
 <body>
-  <main>
-    <h1>Compare Rust crates</h1>
-    <p id="summary" aria-live="polite"></p>
-    <p>
-      Hover over a point to see its crate name and version. Underlined names indicate shared dependency versions.
-      Dashed outlines and dashed links indicate optional dependencies. Point colors follow the option chosen under “Color points by”. Click a point for details below its graph. Use + or − to expand or collapse its branch.
-      Open “Root features” under a search bar to turn the root crate’s features on or off; the tree and comparison update to match.
-    </p>
-
-    <div id="color-controls">
-      <fieldset class="color-mode">
-        <legend>Color points by</legend>
-        <label><input type="radio" name="color-mode" value="activity" checked> Last repository commit</label>
-        <label><input type="radio" name="color-mode" value="license"> License category</label>
-      </fieldset>
-      <div class="color-legend" aria-live="polite"></div>
+  <div class="hero">
+    <div class="page">
+      <header class="topbar">
+        <h1 class="wordmark">Compare Rust crates</h1>
+        <span class="data-note">Top 100,000 crates on crates.io, November 2026</span>
+      </header>
+      <section class="matchup" aria-label="Crates to compare">
+        <div id="slot-left"></div>
+        <div class="versus" aria-live="polite">
+          <span class="versus-count" id="shared-count">–</span>
+          <span class="versus-label" id="summary">Load both crates to compare</span>
+        </div>
+        <div id="slot-right"></div>
+      </section>
     </div>
+  </div>
 
-    <div id="search-bars" role="group" aria-label="Crate search"></div>
-    <div id="panels"></div>
-  </main>
-
-  <!-- Both panels use the same markup but have their own input, status, and SVG. -->
-  <template id="search-template">
-      <div class="search-controls">
-        <label></label>
-        <form>
-          <div class="picker">
-            <input required spellcheck="false" autocomplete="off" role="combobox"
-              aria-autocomplete="list" aria-expanded="false">
-            <div class="suggestions" role="listbox" hidden></div>
+  <div class="page">
+    <main>
+      <div class="view-bar">
+        <fieldset class="color-mode">
+          <legend>Color by</legend>
+          <div class="segmented">
+            <label><input type="radio" name="color-mode" value="activity" checked> Last commit</label>
+            <label><input type="radio" name="color-mode" value="license"> License</label>
           </div>
-          <button type="submit">Load</button>
-        </form>
-        <small class="status" role="status"></small>
-        <details class="features" hidden>
-          <summary>Root features</summary>
+        </fieldset>
+        <div class="color-legend" aria-live="polite"></div>
+      </div>
+
+      <ul class="encoding-key" aria-label="How to read the trees">
+        <li>
+          <svg width="26" height="12" aria-hidden="true"><line x1="1" y1="6" x2="25" y2="6" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3"/></svg>
+          Optional dependency
+        </li>
+        <li>
+          <svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="7.5" fill="none" stroke="currentColor"/><circle cx="8" cy="8" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+          In both trees
+        </li>
+        <li>
+          <svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="7.5" fill="none" stroke="currentColor"/><text x="8" y="12" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">+</text></svg>
+          Show its dependencies
+        </li>
+        <li>Click a point for details</li>
+      </ul>
+
+      <div id="panels"></div>
+    </main>
+  </div>
+
+  <!-- Both crates use the same markup, with their own input, status, and tree. -->
+  <template id="search-template">
+    <div class="crate-field">
+      <label class="field-label"></label>
+      <form class="crate-form">
+        <div class="picker">
+          <input class="crate-input" required spellcheck="false" autocomplete="off" role="combobox"
+            aria-autocomplete="list" aria-expanded="false">
+          <div class="suggestions" role="listbox" hidden></div>
+        </div>
+        <button type="submit" class="button">Load</button>
+      </form>
+      <div class="crate-meta">
+      <p class="status" role="status"></p>
+      <details class="features" hidden>
+        <summary class="chip">Features</summary>
+        <div class="feature-popover">
           <div class="feature-tools">
             <input type="search" placeholder="Filter features" aria-label="Filter features" spellcheck="false">
-            <button type="button" class="feature-reset">Reset to defaults</button>
+            <button type="button" class="button feature-reset">Reset to defaults</button>
           </div>
           <fieldset class="feature-list">
             <legend class="visually-hidden"></legend>
           </fieldset>
-        </details>
+        </div>
+      </details>
       </div>
+    </div>
   </template>
 
   <template id="panel-template">
     <section class="panel">
-      <div class="panel-body">
-        <div class="chart"><svg></svg></div>
-        <section class="details" hidden aria-label="Crate details">
-          <button type="button">Close details</button>
-          <h2></h2><div class="metadata" aria-live="polite"></div>
-        </section>
-      </div>
+      <header class="panel-head">
+        <h2 class="panel-title"></h2>
+        <span class="panel-hint">Hover a point for its name</span>
+      </header>
+      <div class="chart"><svg></svg></div>
+      <section class="details" hidden aria-label="Crate details">
+        <div class="details-head">
+          <h3></h3>
+          <button type="button" class="button">Close</button>
+        </div>
+        <div class="metadata" aria-live="polite"></div>
+      </section>
     </section>
   </template>
 
@@ -290,6 +467,7 @@
 
     const jsonCache = new Map();
     const summary = document.querySelector("#summary");
+    const sharedCount = document.querySelector("#shared-count");
 
     // Feature resolution lives in an ES module; load it once for both panels.
     const resolver = import("./js/resolve.js");
@@ -411,11 +589,13 @@
       input.value = initialCrate;
       connectSuggestions(input, controls.querySelector(".suggestions"), controls.querySelector("form"));
       label.htmlFor = input.id;
-      label.textContent = side === "left" ? "Left crate" : "Right crate";
+      label.textContent = side === "left" ? "First crate" : "Second crate";
+      controls.classList.add(side);
 
       const panel = {
         input,
         chart: section.querySelector(".chart"),
+        title: section.querySelector(".panel-title"),
         status: controls.querySelector(".status"),
         details: section.querySelector(".details"),
         root: null,
@@ -431,7 +611,7 @@
       };
 
       panel.featureList.querySelector("legend").textContent =
-        (side === "left" ? "Left" : "Right") + " root crate features";
+        (side === "left" ? "First" : "Second") + " crate's features";
       panel.featureList.addEventListener("change", () => applyFeatures(panel));
       controls.querySelector(".feature-reset").onclick = () => {
         for (const box of panel.featureList.querySelectorAll("input")) box.checked = box.value === "default";
@@ -453,7 +633,18 @@
         loadCrate(panel);
       });
 
-      document.querySelector("#search-bars").append(controls);
+      // The feature menu is a popover: close it on Escape or a click elsewhere.
+      document.addEventListener("click", event => {
+        if (panel.featureMenu.open && !panel.featureMenu.contains(event.target)) panel.featureMenu.open = false;
+      });
+      panel.featureMenu.addEventListener("keydown", event => {
+        if (event.key === "Escape" && panel.featureMenu.open) {
+          panel.featureMenu.open = false;
+          panel.featureMenu.querySelector("summary").focus();
+        }
+      });
+
+      document.querySelector("#slot-" + side).append(controls);
       document.querySelector("#panels").append(section);
       return panel;
     }
@@ -474,11 +665,12 @@
       panel.featureList.querySelectorAll("label").forEach(label => label.remove());
       panel.featureFilter.value = "";
       panel.chart.querySelector("svg").replaceChildren();
+      panel.title.textContent = name;
       panel.status.textContent = "Loading…";
       updateComparison();
 
       if (!/^[a-zA-Z0-9_-]+$/.test(name)) {
-        panel.status.textContent = "Enter a crate name using letters, numbers, hyphens, or underscores.";
+        panel.status.textContent = "Crate names use only letters, numbers, hyphens and underscores.";
         return;
       }
 
@@ -504,7 +696,7 @@
       } catch (error) {
         if (panel.requestId === requestId) {
           panel.status.textContent =
-            `Could not load ${name}. Check the crate name and data folder.`;
+            `No crate named “${name}” in the dataset. Pick one from the suggestions.`;
           console.error(error);
         }
       }
@@ -516,9 +708,14 @@
       panel.dependencies.delete(rootId);
       panel.enabled = enabled;
       panel.root = { id: rootId };
-      panel.statusText = `${panel.dependencies.size} dependency versions` +
+      const count = panel.dependencies.size;
+      panel.statusText = `${count.toLocaleString("en-US")} dependency ${count === 1 ? "version" : "versions"}` +
         (enabled === panel.defaultTree?.enabled ? "" : " with the selected features");
       panel.status.textContent = panel.statusText;
+      const version = document.createElement("span");
+      version.className = "version";
+      version.textContent = versionOf(rootId);
+      panel.title.replaceChildren(crateOf(rootId), version);
       updateComparison();
       autoExpand(panel);
     }
@@ -586,7 +783,7 @@
         if (box.checked || implied) count++;
       }
       panel.featureMenu.querySelector("summary").textContent =
-        `Root features (${count} of ${rootFeatureNames(panel.rootNode).length} on)`;
+        `Features: ${count} of ${rootFeatureNames(panel.rootNode).length} on`;
     }
 
     async function applyFeatures(panel) {
@@ -628,11 +825,11 @@
           if (right.dependencies.has(id)) shared.add(id);
         }
 
-        summary.textContent =
-          `${shared.size} shared dependency versions across ` +
-          `${left.root.id} and ${right.root.id}.`;
+        sharedCount.textContent = shared.size.toLocaleString("en-US");
+        summary.textContent = `shared dependency ${shared.size === 1 ? "version" : "versions"}`;
       } else {
-        summary.textContent = "Load both crates to compare their dependency versions.";
+        sharedCount.textContent = "–";
+        summary.textContent = "Load both crates to compare";
       }
 
       for (const panel of panels) {
@@ -803,7 +1000,7 @@
       panel.selection = selection;
       panel.details.hidden = false;
       panel.details.scrollTop = 0;
-      panel.details.querySelector("h2").textContent = node.id;
+      panel.details.querySelector("h3").textContent = node.id;
       panel.details.querySelector("button").focus();
       const body = panel.details.querySelector(".metadata");
       body.textContent = "Loading crate details…";
@@ -821,8 +1018,8 @@
         const list = document.createElement("dl");
         const count = value => value == null ? null : value.toLocaleString("en-US");
         const fields = [
-          ["Downloads · all versions", count(crate.downloads)],
-          ["Downloads · this version", count(release.version_downloads)],
+          ["Downloads (all versions)", count(crate.downloads)],
+          ["Downloads (this version)", count(release.version_downloads)],
           ["License", release.license],
           ["Released", release.released?.slice(0, 10)],
           ["Latest version in dataset", crate.latest_version],
@@ -839,7 +1036,9 @@
           const detail = document.createElement("dd");
           term.textContent = label;
           detail.textContent = value ?? "Unavailable";
-          list.append(term, detail);
+          const item = document.createElement("div");
+          item.append(term, detail);
+          list.append(item);
         }
         body.append(description, list);
         for (const [key, label] of Object.entries({
@@ -931,7 +1130,9 @@
         .attr("class", "node")
         .classed("shared", node => panel.shared.has(node.data.id))
         .classed("optional", node => node.data.optional === true)
-        .attr("transform", node => `translate(${node.x}, ${node.y})`);
+        .attr("transform", node => `translate(${node.x}, ${node.y})`)
+        // Bring a hovered point to the front so its label isn't covered by neighbours.
+        .on("mouseenter", function () { d3.select(this).raise(); });
 
       function button(selection, action, label) {
         function activate(item) {
@@ -970,6 +1171,8 @@
         }
         point.append("circle").attr("r", 8).style("fill",
           Array.isArray(fill) ? "none" : fill === NO_DATA_FILL ? `url(#${noDataId})` : fill);
+        // A second ring marks versions that are also in the other crate's tree.
+        if (panel.shared.has(d.data.id)) point.append("circle").attr("class", "shared-ring").attr("r", 11.5);
       });
       // Hover label: the node ID, with the color mode's value on a second line.
       // Lines stack upward so the last one sits just above the dot.
@@ -977,14 +1180,15 @@
         .each(function (d) {
           const lines = nodeLabelLines(d.data.id);
           d3.select(this).selectAll("tspan").data(lines).join("tspan")
+            .attr("class", (_, i) => i === 0 ? "label-id" : "label-value")
             .attr("x", 0)
             .attr("y", (_, i) => -17 - (lines.length - 1 - i) * 14)
             .text(line => line);
         });
 
       // Paging is an action, so keep its label visible.
-      cards.filter(d => d.data.more).append("text").attr("y", 4)
-        .style("text-decoration", "underline").text(d => d.data.id);
+      cards.filter(d => d.data.more).append("text").attr("class", "more-link").attr("y", 4)
+        .text(d => d.data.id);
 
       // Only dots known to have children get a toggle (or one to retry a failed load).
       // Dots opened in full from the start stay open, so they get none.
@@ -1117,7 +1321,7 @@
         legend(container) {
           const caption = document.createElement("div");
           caption.className = "caption";
-          caption.textContent = "Time from the repository’s last commit to data collection (GitHub only)";
+          caption.textContent = "Time since the repository’s last commit";
           const ramp = document.createElement("div");
           ramp.className = "ramp";
           const bar = document.createElement("div");
@@ -1175,8 +1379,7 @@
         legend(container) {
           const caption = document.createElement("div");
           caption.className = "caption";
-          caption.textContent = "License category from the ScanCode LicenseDB. " +
-            "A license combining several (AND / OR) splits its point into one section per license.";
+          caption.textContent = "License category (ScanCode). Points with several licenses are split.";
           const key = document.createElement("div");
           key.className = "license-key";
           for (const { category, label, color, rare } of LICENSE_CATEGORIES) {
@@ -1206,7 +1409,7 @@
       { category: "Copyleft", color: "#d99a00" },
       { category: "Copyleft Limited", color: "#f9e07a" },
       { category: "Public Domain", color: "#4cb8e0" },
-      { category: "Own license file", label: "Own license file (non-standard)", color: "#e2e2e2" },
+      { category: "Own license file", label: "Own license file", color: "#e2e2e2" },
       { category: "Source-available", color: "#f28b82" },
       { category: "Non-Commercial", color: "#7d4fc0" },
       { category: "Unrecognized", label: "Unrecognized or unstated", color: "#5e5e5e" },
@@ -1281,6 +1484,9 @@
     ];
 
     panels.forEach(loadCrate);
+
+    // Labels are measured to size the scroll area, so redraw once the web font is in.
+    document.fonts?.ready.then(() => panels.forEach(panel => panel.root && renderTree(panel)));
   </script>
 
 </body>
