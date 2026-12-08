@@ -451,7 +451,7 @@
     .shared-empty { padding: 4px 8px; color: var(--ink-muted); font-size: 14px; }
 
     .panel {
-      min-width: 0; overflow: hidden;
+      min-width: 0; overflow: clip;
       background: var(--surface);
       border: 1px solid var(--rule); border-radius: 18px;
     }
@@ -462,21 +462,37 @@
     .panel-title { margin: 0; font-size: 17px; font-weight: 700; overflow-wrap: anywhere; }
     .panel-title .version { font-weight: 400; color: var(--ink-muted); margin-left: 6px; }
 
-    .chart-area { position: relative; overflow: hidden; }
+    /* clip, not hidden: hidden would make this a scroll container and stop the
+       zoom controls sticking to the window. */
+    .chart-area {
+      position: relative; overflow: clip;
+      display: grid; grid-template-columns: minmax(0, 1fr);
+    }
+    /* The chart and the zoom controls share one grid cell, the controls on top. */
+    .chart-area > .chart, .chart-area > .zoom-controls { grid-area: 1 / 1; }
 
-    /* Zoom buttons float over the tree's top-left corner (details open on the right). */
+    /* Zoom buttons float over the tree's bottom-left corner, out of the way of
+       the root (at the top) and the details card (on the right). When that corner
+       is below the window, they stick to the window's bottom edge instead. They
+       stay faint until the pointer or keyboard reaches them. */
     .zoom-controls {
-      position: absolute; top: 10px; left: 10px; z-index: 4;
+      position: sticky; bottom: 16px; z-index: 4;
+      align-self: end; justify-self: start; margin: 0 0 16px 10px;
       display: flex; gap: 2px; align-items: center;
       padding: 3px; background: rgba(255, 255, 255, .92);
       border: 1px solid var(--rule); border-radius: 999px;
+      opacity: .4; transition: opacity .15s;
     }
+    .chart-area:hover .zoom-controls { opacity: .7; }
+    .zoom-controls:hover, .zoom-controls:focus-within { opacity: 1; }
+    @media (hover: none) { .zoom-controls { opacity: .85; } }
     .zoom-controls button {
       min-width: 2em; padding: 3px 9px; border: 0; border-radius: 999px;
       background: none; color: var(--ink); font: 600 13px/1.2 var(--font); cursor: pointer;
     }
     .zoom-controls button:hover { background: var(--hover); }
-    .zoom-level { min-width: 3.4em; text-align: center; font-size: 13px; color: var(--ink-muted); }
+    .zoom-controls .zoom-level { min-width: 3.6em; text-align: center; color: var(--ink-muted); font-weight: 500; }
+    .zoom-controls .zoom-level:hover { color: var(--ink); }
     .zoom-controls .repeats-toggle { margin-left: 4px; border-left: 1px solid var(--rule); border-radius: 0 999px 999px 0; }
     .zoom-controls .repeats-toggle[aria-pressed="true"] { background: var(--ink); color: white; border-radius: 999px; }
 
@@ -620,7 +636,7 @@
               </li>
               <li>Hover a point for its name</li>
               <li>Click a point for its details</li>
-              <li>Zoom with the buttons in each tree, or Ctrl/⌘ + scroll</li>
+              <li>Zoom with the buttons at the bottom of each tree, or Ctrl/⌘ + scroll. Click the zoom level to go back to 100%</li>
             </ul>
             <p class="help-note">Data: the top 100,000 crates on crates.io, November 2026.</p>
           </div>
@@ -702,16 +718,15 @@
         <h2 class="panel-title"></h2>
       </header>
       <div class="chart-area">
+        <div class="chart"><svg></svg></div>
         <div class="zoom-controls" role="group" aria-label="Zoom">
           <button type="button" class="zoom-out" aria-label="Zoom out">−</button>
-          <span class="zoom-level" aria-live="polite">100%</span>
+          <button type="button" class="zoom-level" title="Reset to 100%">100%</button>
           <button type="button" class="zoom-in" aria-label="Zoom in">+</button>
           <button type="button" class="zoom-fit">Fit</button>
-          <button type="button" class="zoom-reset">100%</button>
           <button type="button" class="repeats-toggle" aria-pressed="false"
             title="Repeats are versions already drawn in full elsewhere in this tree">Show repeats</button>
         </div>
-        <div class="chart"><svg></svg></div>
         <section class="details" hidden aria-label="Crate details">
           <div class="details-head">
             <h3></h3>
@@ -1679,7 +1694,7 @@
       panel.zoomLevel = section.querySelector(".zoom-level");
       section.querySelector(".zoom-in").onclick = () => setZoom(panel, panel.zoom * 1.25);
       section.querySelector(".zoom-out").onclick = () => setZoom(panel, panel.zoom / 1.25);
-      section.querySelector(".zoom-reset").onclick = () => setZoom(panel, 1);
+      panel.zoomLevel.onclick = () => setZoom(panel, 1);
       section.querySelector(".zoom-fit").onclick = () => {
         if (!panel.layout) return;
         setZoom(panel, fitZoom(panel));
