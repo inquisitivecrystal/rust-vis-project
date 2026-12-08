@@ -216,7 +216,7 @@
       border-bottom: 1px solid var(--rule);
     }
 
-    .color-mode { display: flex; align-items: center; margin: 0; padding: 0; border: 0; }
+    .color-mode, .view-mode { display: flex; align-items: center; margin: 0; padding: 0; border: 0; }
     .color-mode legend { float: left; margin-right: 12px; color: var(--ink-muted); }
     .segmented {
       display: inline-flex; padding: 3px; gap: 2px;
@@ -282,8 +282,120 @@
 
     /* ---- Shared dependencies, between the two trees (shown on request) ---- */
     #panels.with-shared { grid-template-columns: minmax(0, 1fr) minmax(200px, 240px) minmax(0, 1fr); }
-    .shared-toggle { margin-left: auto; }
-    .shared-toggle[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: white; }
+    .shared-toggle, .shared-toggle[hidden] + .help { margin-left: auto; }
+    .view-bar .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: white; }
+
+    /* In the breakdown view the trees stay laid out, out of sight, so they
+       keep their zoom and scroll and can be measured while hidden. */
+    main { position: relative; }
+    #panels.offstage {
+      position: absolute; left: 0; right: 0; top: 0;
+      visibility: hidden; pointer-events: none;
+    }
+
+    /* ---- Breakdown view: a card per crate, left and right like the trees ---- */
+    .breakdown { margin-top: 18px; }
+    .breakdown-top {
+      display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px;
+      margin: 0 2px 12px;
+    }
+    .breakdown-heading { margin: 0; font-size: 17px; font-weight: 700; }
+    .breakdown-heading .sub { margin-left: 8px; font-weight: 400; font-size: 15px; color: var(--ink-muted); }
+    .breakdown-foot {
+      display: flex; flex: 1 1 auto; flex-wrap: wrap; align-items: baseline; gap: 4px 20px;
+      color: var(--ink-muted); font-size: 14px;
+    }
+    .breakdown-foot p { margin: 0; }
+    .breakdown-foot p:empty { display: none; }
+    .table-toggle { margin-left: auto; align-self: center; }
+    .table-toggle svg { flex: none; }
+    .table-toggle[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: white; }
+
+    /* The cards share their rows (subgrid), so a part's row lines up across
+       both crates however long either list is. */
+    .breakdown-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
+    .breakdown-card {
+      display: grid; grid-template-rows: subgrid; grid-row: span var(--rows);
+      min-width: 0; overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--rule); border-radius: 18px;
+    }
+    .breakdown-card-head {
+      display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px;
+      padding: 14px 18px 0;
+    }
+    .breakdown-card-head h3 { margin: 0; font-size: 17px; font-weight: 700; overflow-wrap: anywhere; }
+    .breakdown-card-head .version { margin-left: 6px; font-weight: 400; color: var(--ink-muted); }
+    .breakdown-card-head .total { margin-left: auto; color: var(--ink-muted); font-size: 14px; }
+    .breakdown-bar { display: flex; gap: 2px; height: 34px; margin: 12px 18px 16px; }
+    .breakdown-bar.message { align-items: center; color: var(--ink-muted); font-size: 14px; }
+    .segment {
+      flex: var(--share) 1 0; min-width: 3px; overflow: hidden; padding: 0;
+      display: flex; align-items: center; justify-content: center;
+      border: 0; background: var(--fill); color: var(--ink);
+      box-shadow: inset 0 0 0 1px rgba(20, 25, 51, .18);
+      font: 600 13px var(--font); white-space: nowrap;
+      cursor: pointer;
+    }
+    .segment.dark { color: white; }
+    .segment:first-child { border-radius: 6px 0 0 6px; }
+    .segment:last-child { border-radius: 0 6px 6px 0; }
+    .segment:only-child { border-radius: 6px; }
+    .segment:hover, .segment:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; z-index: 1; }
+    .segment.selected { outline: 3px solid var(--ink); outline-offset: 1px; z-index: 2; }
+
+    /* The tooltip for a part of a bar: a card above it, in place of the browser's. */
+    .bar-tip {
+      position: fixed; z-index: 40; max-width: min(340px, calc(100vw - 16px));
+      padding: 10px 14px 11px;
+      background: var(--surface); color: var(--ink);
+      border: 1px solid var(--rule); border-radius: 12px;
+      box-shadow: 0 12px 32px rgba(20, 25, 51, .2);
+      font-size: 15px; line-height: 1.4;
+      pointer-events: none;
+    }
+    .bar-tip .tip-label { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+    .bar-tip .box {
+      flex: none; width: 14px; height: 14px; border-radius: 3px;
+      border: 1.25px solid var(--ink); background: var(--fill);
+    }
+    .bar-tip .tip-figure { margin-top: 3px; }
+    .bar-tip .tip-figure b { font-weight: 700; }
+    .bar-tip .tip-extra { color: var(--ink-muted); font-size: 14px; }
+    .bar-tip .tip-action { margin-top: 5px; color: var(--ink-muted); font-size: 13px; }
+
+    .bucket { border-top: 1px solid var(--rule); scroll-margin-top: 90px; min-width: 0; }
+    .bucket-head {
+      display: flex; align-items: center; gap: 9px; width: 100%;
+      padding: 11px 18px; border: 0; background: none; cursor: pointer;
+      color: var(--ink); font: 15px/1.35 var(--font); text-align: left;
+    }
+    .bucket-head:hover { background: var(--hover); }
+    .bucket-head::before {
+      content: ""; flex: none; width: 8px; height: 8px; margin-right: 2px;
+      border-right: 1.5px solid var(--ink-muted); border-bottom: 1.5px solid var(--ink-muted);
+      transform: translateY(-1px) rotate(-45deg); transition: transform .15s;
+    }
+    .bucket-head[aria-expanded="true"]::before { transform: translateY(-3px) rotate(45deg); }
+    .bucket-head .box {
+      flex: none; width: 14px; height: 14px; border-radius: 3px;
+      border: 1.25px solid var(--ink); background: var(--fill);
+    }
+    .bucket-head .label { font-weight: 600; }
+    .bucket-count { margin-left: auto; padding-left: 12px; white-space: nowrap; }
+    .bucket-count b { font-weight: 600; }
+    .bucket-count .share, .bucket-count.none { color: var(--ink-muted); }
+    .dep-list { margin: 0; padding: 0 18px 14px; list-style: none; columns: 360px; column-gap: 28px; }
+    .dep-list li { break-inside: avoid; }
+    .dep {
+      display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; width: calc(100% + 16px);
+      padding: 3px 8px; margin: 0 -8px; border: 0; border-radius: 6px;
+      background: none; color: var(--ink); font: 14px/1.35 var(--font); text-align: left; cursor: pointer;
+    }
+    .dep:hover, .dep:focus-visible { background: var(--hover); }
+    .dep .name { font-weight: 600; overflow-wrap: break-word; min-width: 0; }
+    .dep .version { color: var(--ink-muted); }
+    .dep .value { margin-left: auto; padding-left: 8px; color: var(--ink-muted); white-space: nowrap; text-align: right; }
     .shared-column {
       position: relative; min-width: 0;
       background: var(--surface);
@@ -418,7 +530,7 @@
     }
     .details-head { display: flex; align-items: flex-start; gap: 12px; }
     .details-head h3 { margin: 0; font-size: 22px; font-weight: 700; line-height: 1.25; }
-    .details-head .button { margin-left: auto; }
+    .details-head .button { margin-left: auto; flex: none; }
     .metadata > p { margin: 6px 0 16px; max-width: 70ch; color: var(--ink-muted); }
     .metadata dl {
       display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
@@ -446,6 +558,7 @@
       .shared-column { height: 280px; }
       .help-pop { right: auto; left: 0; }
       .shared-toggle { margin-left: 0; }
+      .breakdown-cards { grid-template-columns: minmax(0, 1fr); gap: 16px; }
       .view-bar { position: static; }
     }
   </style>
@@ -467,6 +580,13 @@
   <div class="page">
     <main>
       <div class="view-bar">
+        <fieldset class="view-mode">
+          <legend class="visually-hidden">View</legend>
+          <div class="segmented">
+            <label><input type="radio" name="view" value="tree" checked> Tree</label>
+            <label><input type="radio" name="view" value="breakdown"> Breakdown</label>
+          </div>
+        </fieldset>
         <fieldset class="color-mode">
           <legend class="visually-hidden">Color by</legend>
           <div class="segmented">
@@ -519,6 +639,25 @@
           </div>
         </aside>
       </div>
+
+      <section class="breakdown" id="breakdown" aria-labelledby="breakdown-heading" hidden>
+        <div class="breakdown-top">
+          <h2 class="breakdown-heading" id="breakdown-heading"></h2>
+          <div class="breakdown-foot">
+            <p class="breakdown-hint"></p>
+            <p class="breakdown-note"></p>
+            <button type="button" class="chip table-toggle" aria-pressed="false"
+              title="Every category, for both crates">
+              <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5">
+                <rect x="1" y="1.75" width="12" height="10.5" rx="2"/><path d="M1 5.25h12M1 8.75h12M5 5.25v7"/>
+              </svg>
+              Full table
+            </button>
+          </div>
+        </div>
+        <div class="breakdown-cards"></div>
+        <div class="bar-tip" aria-hidden="true" hidden></div>
+      </section>
     </main>
   </div>
 
@@ -1234,12 +1373,14 @@
     });
 
     // Center a point in its panel's view.
+    // With the details card open, center it in the part of the view the card leaves uncovered.
     function scrollToNode(panel, node) {
       const point = d3.select(panel.chart).selectAll("g.node").filter(d => d.data === node);
       if (point.empty()) return;
       const { x, y } = point.datum();
+      const covered = panel.details.hidden ? 0 : panel.details.offsetWidth + 12;
       panel.chart.scrollTo({
-        left: (x - panel.view.viewLeft) * panel.zoom - panel.chart.clientWidth / 2,
+        left: (x - panel.view.viewLeft) * panel.zoom - (panel.chart.clientWidth - covered) / 2,
         top: (y - panel.view.top) * panel.zoom - panel.chart.clientHeight / 2,
         behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"
       });
@@ -1263,6 +1404,24 @@
         panel.activeNode = node;
         highlightPath(panel);
         scrollToNode(panel, node);
+      }
+    }
+
+    // Show one version in one tree, with its path and details, as if clicked.
+    function goToVersion(panel, id) {
+      if (!panel.root?.children) return;
+      const queue = [panel.root];
+      for (let i = 0; i < queue.length; i++) {
+        for (const child of queue[i].children ?? []) {
+          if (child.id === id && !child.repeat) {
+            panel.activeNode = child;
+            highlightPath(panel);
+            showDetails(panel, child);
+            scrollToNode(panel, child);
+            return;
+          }
+          queue.push(child);
+        }
       }
     }
 
@@ -1348,6 +1507,7 @@
       const previous = panel.selection;
       panel.selection = null;
       panel.details.hidden = true;
+      if (panel.layout) sizeChart(panel);
       if (previous) clearPath(panel);
       if (restoreFocus && previous) {
         const card = d3.select(panel.chart).selectAll(".card")
@@ -1360,6 +1520,7 @@
       const selection = {node};
       panel.selection = selection;
       panel.details.hidden = false;
+      if (panel.layout) sizeChart(panel);
       panel.details.scrollTop = 0;
       panel.details.querySelector("h3").textContent = node.id;
       panel.details.querySelector("button").focus();
@@ -1455,11 +1616,13 @@
       // Center on the dots when there's room, without cutting off a label.
       const viewLeft = Math.min(labelLeft, Math.max(labelRight - width, (left + right - width) / 2));
       const height = bottom - top;
+      // While the details card is open, leave room to scroll any point out from under it.
+      const room = panel.details.hidden ? 0 : (panel.details.offsetWidth + 12) / zoom;
       d3.select(panel.chart).select("svg")
         .style("--zoom", zoom)
-        .attr("width", width * zoom)
+        .attr("width", (width + room) * zoom)
         .attr("height", height * zoom)
-        .attr("viewBox", [viewLeft, top, width, height]);
+        .attr("viewBox", [viewLeft, top, width + room, height]);
       panel.view = { viewLeft, top };
       panel.zoomLevel.textContent = `${Math.round(zoom * 100)}%`;
       return panel.view;
@@ -1675,6 +1838,7 @@
 
       loadColors(nodes.map(node => node.data.id));
       updateLicenseKey();
+      renderBreakdown();
     }
 
     // ---- Point colors ----
@@ -1713,11 +1877,25 @@
       .clamp(true);
     const activityRamp = d3.piecewise(d3.interpolateLab, ACTIVITY_STOPS);
 
+    // The breakdown bars group the ramp into the spans between its legend
+    // marks, each drawn in the ramp's color at the middle of its span. Archived
+    // repositories are grey on the trees, like stale ones, so they share a part.
+    const ACTIVITY_BUCKETS = [
+      { key: "days", label: "≤ 2 days", max: 2, fill: activityRamp(0) },
+      ...[[2, 7, "2 days – 1 week"], [7, 30, "1 week – 1 month"], [30, 365, "1 month – 1 year"]]
+        .map(([min, max, label]) => ({
+          key: label, label, max,
+          fill: activityRamp((activityScale(min) + activityScale(max)) / 2)
+        })),
+      { key: "stale", label: "Over 1 year, or archived", fill: ACTIVITY_STALE },
+      { key: "none", label: "No data", fill: NO_DATA_CSS }
+    ];
+
     function describeAge(days) {
       if (days < 1) return "less than a day";
       if (days < 1.5) return "1 day";
       if (days < 60) return `${Math.round(days)} days`;
-      if (days < 730) return `${Math.round(days / 30.44)} months`;
+      if (days < 365) return `${Math.min(11, Math.round(days / 30.44))} months`;
       return `${(days / 365.25).toFixed(1)} years`;
     }
 
@@ -1746,6 +1924,17 @@
         label(info) {
           if (!info) return "no commit data";
           return `${describeAge(info.days)} since last commit` + (info.archived ? ", archived" : "");
+        },
+        heading: "Last commit",
+        buckets: () => ACTIVITY_BUCKETS,
+        // The value beside a crate in the breakdown lists, and their order (most stale first).
+        short: info => info ? describeAge(info.days) + (info.archived ? ", archived" : "") : "",
+        order: (a, b) => (b.info?.archived ?? false) - (a.info?.archived ?? false) || (b.info?.days ?? -1) - (a.info?.days ?? -1),
+        // The breakdown part (or parts, with weights adding to 1) a point counts toward.
+        bucketsOf(info) {
+          if (!info) return [["none", 1]];
+          if (info.archived || info.days > 365) return [["stale", 1]];
+          return [[ACTIVITY_BUCKETS.find(bucket => info.days <= bucket.max).key, 1]];
         },
         legend(container) {
           const caption = document.createElement("span");
@@ -1808,6 +1997,23 @@
           if (!info) return "no license given";
           const categories = [...new Set(info.terms.map(term => term.category))];
           return `${info.text} (${categories.join(" / ")})`;
+        },
+        heading: "License",
+        buckets: () => [
+          ...LICENSE_CATEGORIES.map(({ category, label, color }) => ({ key: category, label: label ?? category, fill: color })),
+          { key: "none", label: "No license given", fill: NO_DATA_CSS }
+        ],
+        short: info => info?.text ?? "",
+        order: (a, b) => (a.info?.text ?? "").localeCompare(b.info?.text ?? "") || a.id.localeCompare(b.id),
+        // A split point counts in equal parts, as it's drawn.
+        bucketsOf(info) {
+          if (!info) return [["none", 1]];
+          const weights = new Map();
+          for (const term of info.terms) {
+            const key = LICENSE_COLORS.has(term.category) && term.category !== "Unstated License" ? term.category : "Unrecognized";
+            weights.set(key, (weights.get(key) ?? 0) + 1 / info.terms.length);
+          }
+          return [...weights];
         },
         legend(container) {
           const caption = document.createElement("span");
@@ -1968,6 +2174,325 @@
       renderSharedList();
     });
     showColorLegend();
+
+    // ---- Breakdown view: each tree's dependency versions, split by the color mode ----
+    const breakdown = document.querySelector("#breakdown");
+    let view = "tree";
+    let breakdownShown = null;     // what the view last showed, to skip needless redraws
+    // Lists are opt in: a click on a part of a bar lists that part's crates
+    // (one part at a time); "Show full table" lists every part, each collapsed
+    // until opened.
+    let selectedBucket = null;     // {mode, key}: the part picked on the bars
+    let showFullTable = false;
+    const bucketOpen = new Set();  // rows opened by hand in the full table, by mode and key
+    const isSelected = key => selectedBucket?.mode === colorMode && selectedBucket.key === key;
+
+    function breakdownRow(panel) {
+      const name = crateOf(panel.root.id);
+      const version = versionOf(panel.root.id);
+      const total = panel.dependencies.size;
+      const base = { panel, name, version, total };
+      if (!panel.root.children) return { ...base, message: "Loading…" };
+      if (!total) return { ...base, message: "No dependencies" };
+      const mode = COLOR_MODES[colorMode];
+      const weights = new Map();
+      const items = new Map();  // the versions counted toward each part
+      const missing = [];
+      for (const id of panel.dependencies) {
+        const info = colorInfo(id);
+        if (!info.known) { missing.push(id); continue; }
+        for (const [key, weight] of mode.bucketsOf(info.value)) {
+          weights.set(key, (weights.get(key) ?? 0) + weight);
+          if (!items.has(key)) items.set(key, []);
+          items.get(key).push({ id, info: info.value });
+        }
+      }
+      if (missing.length) {
+        loadColors(missing);
+        return { ...base, message: "Loading…" };
+      }
+      for (const list of items.values()) list.sort(mode.order);
+      return { ...base, weights, items };
+    }
+
+    function percent(share) {
+      return share > 0 && share < 0.005 ? "<1%" : `${Math.round(share * 100)}%`;
+    }
+
+    const plural = (count, word) => `${count.toLocaleString("en-US")} ${word}${count === 1 ? "" : "s"}`;
+
+    // What a part of a bar stands for: its figure, and anything worth adding.
+    function bucketFigures(row, bucket) {
+      const share = percent(row.weights.get(bucket.key) / row.total);
+      const list = row.items.get(bucket.key);
+      const of = `${list.length.toLocaleString("en-US")} of ${plural(row.total, "dependency version")}`;
+      const extra = [];
+      let figure = `${of} · ${share}`;
+      if (colorMode === "license" && list.length !== row.weights.get(bucket.key)) {
+        figure = `${share} of the bar, from ${of}`;
+        extra.push("A version with several licenses counts in equal parts.");
+      }
+      if (bucket.key === "stale") {
+        const archived = list.filter(item => item.info?.archived).length;
+        if (archived) extra.push(`${archived.toLocaleString("en-US")} archived`);
+      }
+      return { figure, extra };
+    }
+
+    function element(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    function renderBreakdown(force = false) {
+      if (view !== "breakdown") return;
+      const mode = COLOR_MODES[colorMode];
+      const buckets = mode.buckets();
+      const rows = panels.filter(panel => panel.root).map(breakdownRow);
+      const signature = colorMode + JSON.stringify(rows.map(row =>
+        [row.name, row.version, row.total, row.message, row.weights && [...row.weights]]));
+      if (!force && signature === breakdownShown) return;
+      breakdownShown = signature;
+
+      breakdown.querySelector(".breakdown-heading").replaceChildren("Breakdown",
+        element("span", "sub", `${mode.heading}, as a share of each tree’s dependency versions`));
+
+      // The parts listed below the bars: the one picked, or every part in
+      // either tree with the full table. Both cards get the same rows.
+      const ready = rows.filter(row => !row.message);
+      const listed = buckets
+        .filter(bucket => ready.some(row => row.items.has(bucket.key)))
+        .filter(bucket => showFullTable || isSelected(bucket.key));
+      const isOpen = bucket => isSelected(bucket.key) || bucketOpen.has(colorMode + "\0" + bucket.key);
+
+      breakdown.querySelector(".breakdown-hint").textContent = listed.some(isOpen)
+        ? "Click a crate to see it in its tree."
+        : "Click a part of a bar to list its crates.";
+      breakdown.querySelector(".breakdown-note").textContent = colorMode === "license"
+        ? "A version with several licenses counts in equal parts, as its point is split."
+        : "";
+
+      const cards = rows.map(row => {
+        const side = panels.indexOf(row.panel);
+        const card = element("section", "breakdown-card");
+        card.style.setProperty("--rows", 2 + listed.length);
+        card.setAttribute("aria-label", row.name);
+
+        const head = element("header", "breakdown-card-head");
+        const title = element("h3", "", row.name);
+        title.append(element("span", "version", row.version));
+        head.append(title, element("span", "total", plural(row.total, "dependency version")));
+
+        const bar = element("div", "breakdown-bar");
+        if (row.message) {
+          bar.classList.add("message");
+          bar.textContent = row.message;
+        } else {
+          bar.setAttribute("role", "group");
+          bar.setAttribute("aria-label", `${row.name}, ${mode.heading.toLowerCase()}`);
+          for (const bucket of buckets.filter(bucket => row.weights.get(bucket.key) > 0)) {
+            const share = row.weights.get(bucket.key) / row.total;
+            const segment = element("button", "segment");
+            segment.type = "button";
+            segment.style.setProperty("--share", share);
+            segment.style.setProperty("--fill", bucket.fill);
+            const hatched = bucket.fill === NO_DATA_CSS;
+            if (!hatched && d3.lab(bucket.fill).l < 62) segment.classList.add("dark");
+            // The hatching would make a figure hard to read; the title has it.
+            if (!hatched) segment.append(element("span", "", percent(share)));
+            const { figure, extra } = bucketFigures(row, bucket);
+            segment.setAttribute("aria-label", [`${row.name}: ${bucket.label}`, figure, ...extra].join(". "));
+            segmentTips.set(segment, { bucket, figure, extra });
+            segment.dataset.bucket = bucket.key;
+            segment.classList.toggle("selected", isSelected(bucket.key));
+            segment.setAttribute("aria-pressed", String(isSelected(bucket.key)));
+            bar.append(segment);
+          }
+        }
+        card.append(head, bar);
+
+        for (const bucket of listed) {
+          const section = element("div", "bucket");
+          section.dataset.bucket = bucket.key;
+          const list = row.items?.get(bucket.key) ?? [];
+          const button = element("button", "bucket-head");
+          button.type = "button";
+          button.dataset.bucket = bucket.key;
+          button.dataset.side = side;
+          button.setAttribute("aria-expanded", String(isOpen(bucket)));
+          const box = element("span", "box");
+          box.style.setProperty("--fill", bucket.fill);
+          const count = element("span", list.length ? "bucket-count" : "bucket-count none");
+          if (list.length) {
+            count.append(element("b", "", plural(list.length, "version")),
+              element("span", "share", ` · ${percent(row.weights.get(bucket.key) / row.total)}`));
+          } else {
+            count.textContent = row.message ?? "None";
+          }
+          button.append(box, element("span", "label", bucket.label), count);
+          section.append(button);
+
+          if (isOpen(bucket) && list.length) {
+            const items = element("ul", "dep-list");
+            items.append(...list.map(({ id, info }) => {
+              const dep = element("button", "dep");
+              dep.type = "button";
+              dep.dataset.id = id;
+              dep.dataset.side = side;
+              dep.append(element("span", "name", crateOf(id)), element("span", "version", versionOf(id)),
+                element("span", "value", mode.short(info)));
+              const item = element("li");
+              item.append(dep);
+              return item;
+            }));
+            section.append(items);
+          }
+          card.append(section);
+        }
+        return card;
+      });
+      breakdown.querySelector(".breakdown-cards").replaceChildren(...cards);
+      fitSegmentLabels();
+    }
+
+    // A figure that doesn't fit its part is left off; the part's title has it.
+    function fitSegmentLabels() {
+      for (const label of breakdown.querySelectorAll(".segment span")) {
+        label.hidden = false;
+        label.hidden = label.offsetWidth > label.parentElement.clientWidth - 8;
+      }
+    }
+
+    // A part of a bar opens its row below.
+    // ---- Tooltip for the parts of the bars ----
+    const barTip = breakdown.querySelector(".bar-tip");
+    const segmentTips = new WeakMap();
+    let tipSegment = null;
+
+    function showBarTip(segment) {
+      const tip = segmentTips.get(segment);
+      if (!tip) return hideBarTip();
+      tipSegment = segment;
+      const label = element("div", "tip-label");
+      const box = element("span", "box");
+      box.style.setProperty("--fill", tip.bucket.fill);
+      label.append(box, tip.bucket.label);
+      const figure = element("div", "tip-figure", tip.figure);
+      barTip.replaceChildren(label, figure, ...tip.extra.map(text => element("div", "tip-extra", text)),
+        element("div", "tip-action", segment.classList.contains("selected") ? "Click to close the list" : "Click to list these crates"));
+      barTip.hidden = false;
+      // Centered above the part, kept on screen; below it if there's no room above.
+      const rect = segment.getBoundingClientRect();
+      const width = barTip.offsetWidth;
+      const height = barTip.offsetHeight;
+      const left = Math.min(Math.max(8, rect.left + rect.width / 2 - width / 2), window.innerWidth - width - 8);
+      const above = rect.top - height - 10;
+      barTip.style.left = `${left}px`;
+      barTip.style.top = `${above >= 8 ? above : rect.bottom + 10}px`;
+    }
+
+    function hideBarTip() {
+      tipSegment = null;
+      barTip.hidden = true;
+    }
+
+    const breakdownCards = breakdown.querySelector(".breakdown-cards");
+    breakdownCards.addEventListener("mouseover", event => {
+      const segment = event.target.closest(".segment");
+      if (segment !== tipSegment) segment ? showBarTip(segment) : hideBarTip();
+    });
+    breakdownCards.addEventListener("mouseleave", hideBarTip);
+    // From the keyboard, focus shows the tooltip; a click's focus leaves the hover tooltip alone.
+    breakdownCards.addEventListener("focusin", event => {
+      const segment = event.target.closest(".segment");
+      if (segment?.matches(":focus-visible")) showBarTip(segment);
+      else if (segment !== tipSegment) hideBarTip();
+    });
+    breakdownCards.addEventListener("focusout", event => {
+      if (!event.target.matches(":hover")) hideBarTip();
+    });
+    document.addEventListener("keydown", event => { if (event.key === "Escape") hideBarTip(); });
+    window.addEventListener("scroll", hideBarTip, { passive: true });
+
+    // Redraw, then put focus back on the control that was clicked.
+    function rerenderFrom(selector) {
+      const hadTip = tipSegment !== null;
+      renderBreakdown(true);
+      const target = breakdown.querySelector(selector);
+      target?.focus({ preventScroll: true });
+      if (hadTip && target?.matches(".segment")) showBarTip(target);
+    }
+
+    breakdown.querySelector(".breakdown-cards").addEventListener("click", event => {
+      // A part of a bar lists its crates below; a second click closes the list.
+      const segment = event.target.closest(".segment");
+      if (segment) {
+        const key = segment.dataset.bucket;
+        const closing = isSelected(key);
+        selectedBucket = closing ? null : { mode: colorMode, key };
+        if (closing) bucketOpen.delete(colorMode + "\0" + key);
+        const card = segment.closest(".breakdown-card");
+        const index = [...card.parentElement.children].indexOf(card);
+        rerenderFrom(`.breakdown-card:nth-child(${index + 1}) .segment[data-bucket="${CSS.escape(key)}"]`);
+        const section = !closing && breakdown.querySelector(`.bucket[data-bucket="${CSS.escape(key)}"]`);
+        // Bring the list into view if it opened below the fold.
+        if (section && section.getBoundingClientRect().top > window.innerHeight - 120) {
+          section.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+        }
+        return;
+      }
+
+      // A row's heading opens or closes that part in both cards.
+      const head = event.target.closest(".bucket-head");
+      if (head) {
+        const key = head.dataset.bucket;
+        const stateKey = colorMode + "\0" + key;
+        if (head.getAttribute("aria-expanded") === "true") {
+          bucketOpen.delete(stateKey);
+          // Closing the picked part unpicks it on the bars too.
+          if (isSelected(key)) selectedBucket = null;
+        } else {
+          bucketOpen.add(stateKey);
+        }
+        rerenderFrom(`.bucket-head[data-bucket="${CSS.escape(key)}"][data-side="${head.dataset.side}"]`);
+        return;
+      }
+
+      // A crate in a list: back to the trees, at that version.
+      const dep = event.target.closest(".dep");
+      if (dep) {
+        setView("tree");
+        goToVersion(panels[dep.dataset.side], dep.dataset.id);
+      }
+    });
+
+    const tableToggle = breakdown.querySelector(".table-toggle");
+    tableToggle.addEventListener("click", () => {
+      showFullTable = !showFullTable;
+      tableToggle.setAttribute("aria-pressed", String(showFullTable));
+      renderBreakdown(true);
+    });
+
+
+    function setView(next) {
+      view = next;
+      document.querySelector(`input[name="view"][value="${next}"]`).checked = true;
+      const trees = view === "tree";
+      document.querySelector("#panels").classList.toggle("offstage", !trees);
+      document.querySelector("#panels").inert = !trees;
+      breakdown.hidden = trees;
+      sharedToggle.hidden = !trees;
+      // Start the new view at its top, under the view bar.
+      // (The view bar is the first thing in main; it may be stuck to the top.)
+      const top = document.querySelector("main").getBoundingClientRect().top + window.scrollY;
+      if (window.scrollY > top) window.scrollTo({ top });
+      if (!trees) renderBreakdown(true);
+    }
+
+    document.querySelector(".view-mode").addEventListener("change", event => setView(event.target.value));
+    window.addEventListener("resize", () => { if (view === "breakdown") fitSegmentLabels(); });
 
     const helpMenu = document.querySelector(".help");
     document.addEventListener("click", event => {
