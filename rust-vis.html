@@ -243,7 +243,6 @@
     }
     .license-key { display: flex; flex-wrap: wrap; gap: 5px 20px; max-width: 1100px; }
     .license-key .swatch { white-space: nowrap; }
-    .license-key .rare { color: var(--ink-muted); }
 
     /* "How to read": the key, in a popover at the end of the view bar. */
     .help { position: relative; }
@@ -1778,9 +1777,9 @@
           caption.textContent = "License category (ScanCode). Points with several licenses are split.";
           const key = document.createElement("div");
           key.className = "license-key";
-          for (const { category, label, color, rare } of LICENSE_CATEGORIES) {
+          for (const { category, label, color } of LICENSE_CATEGORIES) {
             const swatch = document.createElement("span");
-            swatch.className = "swatch" + (rare ? " rare" : "");
+            swatch.className = "swatch";
             swatch.style.setProperty("--fill", color);
             swatch.textContent = label ?? category;
             key.append(swatch);
@@ -1796,24 +1795,26 @@
     };
 
     // ScanCode categories (plus two of our own), most common in the data first.
-    // The first eight appear in the dataset and were checked with the dataviz
-    // validator to stay distinct, including for colorblind readers; the rest
-    // (marked rare) don't currently appear and share hue families with their
-    // relatives. The hover label always names the category as well.
+    // One palette, designed in OKLCH: every hue has a similar, moderate chroma,
+    // relatives (the yellows, the reds, the blues, the greys) are told apart by
+    // lightness, and the greys carry a trace of the page's indigo. Values are
+    // [lightness, chroma, hue]. The first eight appear in the dataset and were
+    // checked with the dataviz validator, including for colorblind readers; the
+    // rest don't currently appear. The hover label always names the category.
     const LICENSE_CATEGORIES = [
-      { category: "Permissive", color: "#2e9e4f" },
-      { category: "Copyleft", color: "#d99a00" },
-      { category: "Copyleft Limited", color: "#f9e07a" },
-      { category: "Public Domain", color: "#4cb8e0" },
-      { category: "Own license file", label: "Own license file", color: "#e2e2e2" },
-      { category: "Source-available", color: "#f28b82" },
-      { category: "Non-Commercial", color: "#7d4fc0" },
-      { category: "Unrecognized", label: "Unrecognized or unstated", color: "#5e5e5e" },
-      { category: "Commercial", color: "#b3202c", rare: true },
-      { category: "Proprietary Free", color: "#f3a6d0", rare: true },
-      { category: "Free Restricted", color: "#a0703f", rare: true },
-      { category: "Patent License", color: "#2f5fbf", rare: true },
-      { category: "CLA", label: "CLA (contributor agreement)", color: "#a3c4ec", rare: true }
+      { category: "Permissive", color: "#329355" },                // 0.59 0.13 152
+      { category: "Copyleft", color: "#ee8c32" },                  // 0.73 0.155 58
+      { category: "Copyleft Limited", color: "#efd956" },          // 0.88 0.15 100
+      { category: "Public Domain", color: "#3ea3d7" },             // 0.68 0.12 235
+      { category: "Own license file", color: "#edeef4" },          // 0.95 0.008 275
+      { category: "Source-available", color: "#fca9bb" },          // 0.82 0.10 5
+      { category: "Non-Commercial", color: "#7945ab" },            // 0.50 0.16 305
+      { category: "Unrecognized", label: "Unrecognized or unstated", color: "#454750" },  // 0.40 0.015 275
+      { category: "Commercial", color: "#a92227" },                // 0.48 0.17 25
+      { category: "Proprietary Free", color: "#d291cc" },          // 0.74 0.11 330
+      { category: "Free Restricted", color: "#996845" },           // 0.56 0.08 55
+      { category: "Patent License", color: "#3353a0" },            // 0.46 0.13 265
+      { category: "CLA", label: "CLA (contributor agreement)", color: "#abd4f2" }  // 0.85 0.06 240
     ];
     const LICENSE_COLORS = new Map(LICENSE_CATEGORIES.map(entry => [entry.category, entry.color]));
     LICENSE_COLORS.set("Unstated License", LICENSE_COLORS.get("Unrecognized"));
