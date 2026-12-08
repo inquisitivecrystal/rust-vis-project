@@ -100,7 +100,10 @@
       padding: 22px 0 0;
     }
     .wordmark { margin: 0; font: 800 24px/1 var(--display); letter-spacing: .01em; }
-    .data-note { color: var(--on-indigo-muted); font-size: 14px; }
+    .help-note {
+      margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--rule);
+      color: var(--ink-muted); font-size: 14px;
+    }
 
     .matchup {
       display: grid;
@@ -336,7 +339,6 @@
     }
     .panel-title { margin: 0; font-size: 17px; font-weight: 700; overflow-wrap: anywhere; }
     .panel-title .version { font-weight: 400; color: var(--ink-muted); margin-left: 6px; }
-    .panel-hint { margin-left: auto; color: var(--ink-muted); font-size: 14px; white-space: nowrap; }
 
     .chart-area { position: relative; overflow: hidden; }
     .chart { height: max(440px, 66vh); overflow: auto; }
@@ -420,7 +422,6 @@
       .help-pop { right: auto; left: 0; }
       .shared-toggle { margin-left: 0; }
       .view-bar { position: static; }
-      .panel-hint, .data-note { display: none; }
     }
   </style>
 </head>
@@ -430,7 +431,6 @@
     <div class="page">
       <header class="topbar">
         <h1 class="wordmark">Compare Rust crates</h1>
-        <span class="data-note">Top 100,000 crates on crates.io, November 2026</span>
       </header>
       <section class="matchup" aria-label="Crates to compare">
         <div id="slot-left"></div>
@@ -472,6 +472,7 @@
               <li>Hover a point for its name</li>
               <li>Click a point for its details</li>
             </ul>
+            <p class="help-note">Data: the top 100,000 crates on crates.io, November 2026.</p>
           </div>
         </details>
       </div>
@@ -494,7 +495,7 @@
   <!-- Both crates use the same markup, with their own input, status, and tree. -->
   <template id="search-template">
     <div class="crate-field">
-      <label class="field-label"></label>
+      <label class="field-label visually-hidden"></label>
       <form class="crate-form">
         <div class="picker">
           <input class="crate-input" required spellcheck="false" autocomplete="off" role="combobox"
@@ -530,7 +531,6 @@
     <section class="panel">
       <header class="panel-head">
         <h2 class="panel-title"></h2>
-        <span class="panel-hint">Hover a point for its name</span>
       </header>
       <div class="chart-area">
         <div class="chart"><svg></svg></div>
@@ -678,7 +678,7 @@
       const button = form.querySelector("button");
       const gap = parseFloat(getComputedStyle(form).columnGap) || 0;
       // A few pixels spare for the caret and rounding.
-      const available = form.clientWidth - button.offsetWidth - gap - 6;
+      const available = form.clientWidth - (button.hidden ? 0 : button.offsetWidth + gap) - 6;
       measureCanvas.font = `${style.fontWeight} ${fullSize}px ${style.fontFamily}`;
       const width = measureCanvas.measureText(input.value || input.placeholder || "").width;
       if (width > available && available > 0) {
@@ -743,6 +743,12 @@
         }
       });
 
+      // Load only shows while the box holds a name other than the loaded crate:
+      // Enter or picking a suggestion loads too, so most of the time it's redundant.
+      panel.loadButton = controls.querySelector('button[type="submit"]');
+      panel.loadedName = null;
+      input.addEventListener("input", () => updateLoadButton(panel));
+
       panel.details.querySelector("button").onclick = () => closeDetails(panel);
       panel.details.onkeydown = event => {
         if (event.key === "Escape") closeDetails(panel);
@@ -781,10 +787,19 @@
       return panel;
     }
 
+    function updateLoadButton(panel) {
+      const hidden = panel.input.value.trim() === panel.loadedName;
+      if (panel.loadButton.hidden === hidden) return;
+      panel.loadButton.hidden = hidden;
+      fitCrateName(panel.input, panel.input.form);
+    }
+
     // Root files contain the complete set of dependency versions for comparison.
     async function loadCrate(panel) {
       const requestId = ++panel.requestId;
       const name = panel.input.value.trim();
+      panel.loadedName = name;
+      updateLoadButton(panel);
 
       closeDetails(panel, false);
       panel.activeNode = null;
@@ -803,6 +818,8 @@
 
       if (!/^[a-zA-Z0-9_-]+$/.test(name)) {
         panel.status.textContent = "Crate names use only letters, numbers, hyphens and underscores.";
+        panel.loadedName = null;
+        updateLoadButton(panel);
         return;
       }
 
@@ -829,6 +846,9 @@
         if (panel.requestId === requestId) {
           panel.status.textContent =
             `No crate named “${name}” in the dataset. Pick one from the suggestions.`;
+          // Nothing loaded, so offer Load again.
+          panel.loadedName = null;
+          updateLoadButton(panel);
           console.error(error);
         }
       }
