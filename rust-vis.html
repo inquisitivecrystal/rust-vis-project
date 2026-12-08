@@ -104,8 +104,8 @@
 
     .matchup {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-      gap: 28px;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 48px;
       align-items: center;
       padding: 30px 0 34px;
     }
@@ -145,16 +145,6 @@
     .suggestions [role="option"]:hover { background: var(--hover); }
     .suggestions [aria-selected="true"] { background: var(--ink); color: white; }
 
-    /* The shared count sits in a ring, like a stamp between the two crates. */
-    .versus {
-      display: grid; place-items: center; align-content: center;
-      width: clamp(124px, 11vw, 168px); aspect-ratio: 1;
-      border: 1.5px solid var(--on-indigo-line-strong); border-radius: 50%;
-      text-align: center;
-    }
-    .versus-count { font: 800 clamp(40px, 4.4vw, 68px)/.9 var(--display); }
-    .versus-label { color: var(--on-indigo-muted); font-size: 13px; line-height: 1.25; max-width: 9em; margin-top: 4px; }
-
     /* The second crate mirrors the first. */
     .crate-field.right { text-align: right; }
     .crate-field.right .crate-form { flex-direction: row-reverse; }
@@ -172,6 +162,16 @@
       border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg);
     }
     .features[open] summary::after { transform: rotate(225deg); margin-top: 3px; }
+    /* A light fill and firmer outline mark it as a control, without competing with the name. */
+    .hero .features-chip {
+      background: rgba(255, 255, 255, .1);
+      border-color: rgba(255, 255, 255, .34);
+    }
+    .hero .features-chip:hover, .hero .features[open] .features-chip {
+      background: rgba(255, 255, 255, .16);
+      border-color: rgba(255, 255, 255, .6);
+    }
+    .features-chip svg { flex: none; opacity: .85; }
     .feature-popover {
       position: absolute; top: calc(100% + 8px); left: 0; z-index: 25;
       width: min(440px, 86vw); padding: 12px;
@@ -410,13 +410,6 @@
     /* ---- Small screens: one column ---- */
     @media (max-width: 900px) {
       .matchup { grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 24px 0; }
-      .versus {
-        display: flex; gap: 10px; align-items: baseline; width: auto; aspect-ratio: auto;
-        border: 0; border-top: 1px solid var(--on-indigo-line); border-bottom: 1px solid var(--on-indigo-line);
-        border-radius: 0; padding: 10px 0; justify-content: flex-start; text-align: left;
-      }
-      .versus-count { font-size: 40px; }
-      .versus-label { max-width: none; font-size: 15px; }
       .crate-field.right { text-align: left; }
       .crate-field.right .crate-form { flex-direction: row; }
       .crate-field.right .crate-input { text-align: left; }
@@ -442,10 +435,6 @@
       </header>
       <section class="matchup" aria-label="Crates to compare">
         <div id="slot-left"></div>
-        <div class="versus" aria-live="polite">
-          <span class="versus-count" id="shared-count">–</span>
-          <span class="versus-label" id="summary">Load both crates to compare</span>
-        </div>
         <div id="slot-right"></div>
       </section>
     </div>
@@ -518,7 +507,12 @@
       <div class="crate-meta">
       <p class="status" role="status"></p>
       <details class="features" hidden>
-        <summary class="chip">Features</summary>
+        <summary class="chip features-chip">
+          <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+            <path d="M1.5 3.5h11M1.5 10.5h11"/><circle cx="4.5" cy="3.5" r="1.75" fill="currentColor"/><circle cx="9.5" cy="10.5" r="1.75" fill="currentColor"/>
+          </svg>
+          <span class="features-label">Features</span>
+        </summary>
         <div class="feature-popover">
           <div class="feature-tools">
             <input type="search" placeholder="Filter features" aria-label="Filter features" spellcheck="false">
@@ -565,8 +559,6 @@
       .separation((a, b) => (a.parent === b.parent ? 1 : 1.25) + (a.data.more || b.data.more ? 2 : 0));
 
     const jsonCache = new Map();
-    const summary = document.querySelector("#summary");
-    const sharedCount = document.querySelector("#shared-count");
 
     // Feature resolution lives in an ES module; load it once for both panels.
     const resolver = import("./js/resolve.js");
@@ -923,7 +915,7 @@
         box.closest("label").classList.toggle("implied", implied);
         if (box.checked || implied) count++;
       }
-      panel.featureMenu.querySelector("summary").textContent =
+      panel.featureMenu.querySelector(".features-label").textContent =
         `Features: ${count} of ${rootFeatureNames(panel.rootNode).length} on`;
     }
 
@@ -961,16 +953,11 @@
       const [left, right] = panels;
       const shared = new Set();
 
+      // Exact versions in both trees get a double ring.
       if (left.root && right.root) {
         for (const id of left.dependencies) {
           if (right.dependencies.has(id)) shared.add(id);
         }
-
-        sharedCount.textContent = shared.size.toLocaleString("en-US");
-        summary.textContent = `shared dependency ${shared.size === 1 ? "version" : "versions"}`;
-      } else {
-        sharedCount.textContent = "–";
-        summary.textContent = "Load both crates to compare";
       }
 
       // Shared dependencies: crates both trees use, whatever the versions.
