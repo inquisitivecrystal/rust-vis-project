@@ -245,19 +245,86 @@
     .license-key .swatch { white-space: nowrap; }
     .license-key .rare { color: var(--ink-muted); }
 
-    .encoding-key {
-      display: flex; flex-wrap: wrap; gap: 6px 24px; margin: 0; padding: 14px 2px;
-      list-style: none; font-size: 14px; color: var(--ink-muted);
+    /* "How to read": the key, in a popover at the end of the view bar. */
+    .help { position: relative; }
+    .help summary { list-style: none; }
+    .help summary::-webkit-details-marker { display: none; }
+    .help-pop {
+      position: absolute; top: calc(100% + 8px); right: 0; z-index: 25;
+      width: max-content; max-width: min(360px, 86vw); padding: 14px 16px;
+      background: var(--surface); border: 1px solid var(--rule); border-radius: 14px;
+      box-shadow: 0 18px 48px rgba(20, 25, 51, .18);
     }
-    .encoding-key li { display: flex; align-items: center; gap: 8px; }
-    .encoding-key svg { flex: none; overflow: visible; color: var(--ink); }
+    .encoding-key {
+      display: grid; gap: 8px; margin: 0; padding: 0;
+      list-style: none; font-size: 15px; color: var(--ink);
+    }
+    .encoding-key li { display: flex; align-items: center; gap: 10px; }
+    .encoding-key svg { flex: none; overflow: visible; }
 
     /* ---- Tree panels ---- */
     #panels {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 18px;
+      gap: 16px;
+      margin-top: 18px;
     }
+
+    /* ---- Shared dependencies, between the two trees (shown on request) ---- */
+    #panels.with-shared { grid-template-columns: minmax(0, 1fr) minmax(200px, 240px) minmax(0, 1fr); }
+    .shared-toggle { margin-left: auto; }
+    .shared-toggle[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: white; }
+    .shared-column {
+      position: relative; min-width: 0;
+      background: var(--surface);
+      border: 1px solid var(--rule); border-radius: 18px;
+    }
+    /* Absolutely placed so a long list scrolls instead of stretching the row. */
+    .shared-inner {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column;
+      padding: 14px 10px 10px;
+    }
+    .shared-heading { margin: 0 8px; font-size: 17px; font-weight: 700; }
+    .shared-hint { margin: 2px 8px 10px; color: var(--ink-muted); font-size: 13.5px; line-height: 1.35; }
+    .shared-filter {
+      margin: 0 4px 8px; padding: 6px 12px;
+      border: 1px solid var(--rule); border-radius: 999px;
+      font: inherit; font-size: 14px; color: var(--ink); background: var(--surface);
+    }
+    .shared-filter:focus { outline: none; border-color: var(--ink); }
+    .shared-list { flex: 1; min-height: 0; overflow: auto; margin: 0; padding: 0; list-style: none; }
+    /* Column labels: which tree each version column belongs to. */
+    .shared-sides, .shared-item .sides {
+      display: grid; grid-template-columns: minmax(0, 1fr) 1.1em minmax(0, 1fr); gap: 6px;
+    }
+    /* <, = or >: how the first tree's version compares with the second's. */
+    .shared-item .cmp { color: var(--ink-muted); text-align: center; font-weight: 600; }
+    .shared-sides {
+      margin: 0 4px 4px; padding: 0 8px 6px; border-bottom: 1px solid var(--rule);
+      color: var(--ink-muted); font-size: 12.5px;
+    }
+    .shared-sides span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .shared-item {
+      display: block; width: 100%;
+      padding: 6px 8px; border: 0; border-radius: 8px;
+      background: none; color: var(--ink); font: 14px/1.3 var(--font); text-align: left; cursor: pointer;
+    }
+    .shared-item:hover, .shared-item:focus-visible { background: var(--hover); }
+    .shared-item .title { display: flex; align-items: baseline; gap: 8px; }
+    .shared-item .name { font-weight: 600; overflow-wrap: anywhere; }
+    .shared-item .differs {
+      margin-left: auto; flex: none; padding: 0 7px; border: 1px solid var(--rule); border-radius: 999px;
+      color: var(--ink-muted); font-size: 12px;
+    }
+    .shared-item .sides { margin-top: 3px; font-size: 13px; }
+    .shared-item .side { display: flex; flex-wrap: wrap; gap: 2px 8px; min-width: 0; color: var(--ink-muted); }
+    .shared-item .v { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+    .shared-item .dot {
+      flex: none; width: 10px; height: 10px; border-radius: 50%;
+      border: 1.25px solid var(--ink); background: var(--fill, white);
+    }
+    .shared-empty { padding: 4px 8px; color: var(--ink-muted); font-size: 14px; }
 
     .panel {
       min-width: 0; overflow: hidden;
@@ -272,6 +339,7 @@
     .panel-title .version { font-weight: 400; color: var(--ink-muted); margin-left: 6px; }
     .panel-hint { margin-left: auto; color: var(--ink-muted); font-size: 14px; white-space: nowrap; }
 
+    .chart-area { position: relative; overflow: hidden; }
     .chart { height: max(440px, 66vh); overflow: auto; }
     .chart svg { display: block; }
 
@@ -305,22 +373,29 @@
     .branch-toggle:focus-visible circle { stroke: var(--ink); stroke-width: 2; }
     .more-link { fill: var(--ink); text-decoration: underline; font-weight: 600; }
 
-    /* Clicking a point traces its path to the root and fades everything else. */
+    /* Clicking a point traces its path to the root. Nothing else changes. */
     .node.path-node .card circle:not(.shared-ring) { stroke-width: 2.5; }
     .node.current-node .card circle:not(.shared-ring) { stroke-width: 3.5; }
     .link.path-link { stroke: var(--ink); stroke-width: 2.5; }
-    .node.dimmed > g { opacity: .35; }
-    .node.dimmed:hover > g, .node.dimmed:focus-within > g { opacity: 1; }
-    .link.dimmed { opacity: .35; }
 
-    /* ---- Details ---- */
-    .details { border-top: 1px solid var(--rule); padding: 20px 22px 24px; overflow-wrap: anywhere; }
+    /* A version picked in the shared list stands out in both trees. */
+    .node.linked .shared-ring { stroke-width: 3.5; }
+    .node.linked .card circle:not(.shared-ring) { stroke-width: 2.5; }
+
+    /* ---- Details: a card over the right side of the tree ---- */
+    .details {
+      position: absolute; top: 12px; right: 12px; bottom: 12px; z-index: 5;
+      width: min(400px, calc(100% - 24px)); overflow: auto;
+      padding: 18px 20px 20px; overflow-wrap: anywhere;
+      background: var(--surface); border: 1px solid var(--rule); border-radius: 16px;
+      box-shadow: 0 18px 48px rgba(20, 25, 51, .2);
+    }
     .details-head { display: flex; align-items: flex-start; gap: 12px; }
     .details-head h3 { margin: 0; font-size: 22px; font-weight: 700; line-height: 1.25; }
     .details-head .button { margin-left: auto; }
     .metadata > p { margin: 6px 0 16px; max-width: 70ch; color: var(--ink-muted); }
     .metadata dl {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
       gap: 14px 20px; margin: 0 0 18px;
     }
     .metadata dt { color: var(--ink-muted); font-size: 14px; }
@@ -349,6 +424,9 @@
       .crate-field.right .feature-popover,
       .crate-field.right .suggestions { left: 0; right: auto; }
       #panels { grid-template-columns: minmax(0, 1fr); }
+      .shared-column { height: 280px; }
+      .help-pop { right: auto; left: 0; }
+      .shared-toggle { margin-left: 0; }
       .view-bar { position: static; }
       .panel-hint, .data-note { display: none; }
     }
@@ -384,25 +462,44 @@
           </div>
         </fieldset>
         <div class="color-legend" aria-live="polite"></div>
+        <button type="button" class="chip shared-toggle" aria-pressed="false" aria-controls="shared-column">
+          Shared dependencies
+        </button>
+        <details class="help">
+          <summary class="chip">How to read</summary>
+          <div class="help-pop">
+            <ul class="encoding-key" aria-label="How to read the trees">
+              <li>
+                <svg width="26" height="12" aria-hidden="true"><line x1="1" y1="6" x2="25" y2="6" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3"/></svg>
+                Optional dependency
+              </li>
+              <li>
+                <svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="7.5" fill="none" stroke="currentColor"/><circle cx="8" cy="8" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+                Same version in both trees
+              </li>
+              <li>
+                <svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="7.5" fill="none" stroke="currentColor"/><text x="8" y="12" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">+</text></svg>
+                Show or hide its dependencies
+              </li>
+              <li>Hover a point for its name</li>
+              <li>Click a point for its details</li>
+            </ul>
+          </div>
+        </details>
       </div>
 
-      <ul class="encoding-key" aria-label="How to read the trees">
-        <li>
-          <svg width="26" height="12" aria-hidden="true"><line x1="1" y1="6" x2="25" y2="6" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3"/></svg>
-          Optional dependency
-        </li>
-        <li>
-          <svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="7.5" fill="none" stroke="currentColor"/><circle cx="8" cy="8" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-          In both trees
-        </li>
-        <li>
-          <svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="7.5" fill="none" stroke="currentColor"/><text x="8" y="12" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">+</text></svg>
-          Show its dependencies
-        </li>
-        <li>Click a point for details</li>
-      </ul>
 
-      <div id="panels"></div>
+      <div id="panels">
+        <aside class="shared-column" id="shared-column" aria-labelledby="shared-heading" hidden>
+          <div class="shared-inner">
+            <h2 class="shared-heading" id="shared-heading">Shared dependencies</h2>
+            <p class="shared-hint">Crates both trees use, at any version. Hover to find one; click to go to it.</p>
+            <input type="search" class="shared-filter" placeholder="Filter" aria-label="Filter shared dependencies" spellcheck="false">
+            <div class="shared-sides" aria-hidden="true"><span></span><span></span><span></span></div>
+            <ul class="shared-list"></ul>
+          </div>
+        </aside>
+      </div>
     </main>
   </div>
 
@@ -442,14 +539,16 @@
         <h2 class="panel-title"></h2>
         <span class="panel-hint">Hover a point for its name</span>
       </header>
-      <div class="chart"><svg></svg></div>
-      <section class="details" hidden aria-label="Crate details">
-        <div class="details-head">
-          <h3></h3>
-          <button type="button" class="button">Close</button>
-        </div>
-        <div class="metadata" aria-live="polite"></div>
-      </section>
+      <div class="chart-area">
+        <div class="chart"><svg></svg></div>
+        <section class="details" hidden aria-label="Crate details">
+          <div class="details-head">
+            <h3></h3>
+            <button type="button" class="button">Close</button>
+          </div>
+          <div class="metadata" aria-live="polite"></div>
+        </section>
+      </div>
     </section>
   </template>
 
@@ -657,6 +756,17 @@
       panel.details.onkeydown = event => {
         if (event.key === "Escape") closeDetails(panel);
       };
+      // Escape in the tree, or a click on empty space, clears the traced path.
+      const deselect = () => {
+        closeDetails(panel, false);
+        clearPath(panel);
+      };
+      panel.chart.addEventListener("keydown", event => {
+        if (event.key === "Escape") deselect();
+      });
+      panel.chart.addEventListener("click", event => {
+        if (!event.target.closest("g.node")) deselect();
+      });
       controls.querySelector("form").addEventListener("submit", event => {
         event.preventDefault();
         loadCrate(panel);
@@ -674,7 +784,9 @@
       });
 
       document.querySelector("#slot-" + side).append(controls);
-      document.querySelector("#panels").append(section);
+      const panelsElement = document.querySelector("#panels");
+      if (side === "left") panelsElement.prepend(section);
+      else panelsElement.append(section);
       return panel;
     }
 
@@ -861,10 +973,269 @@
         summary.textContent = "Load both crates to compare";
       }
 
+      // Shared dependencies: crates both trees use, whatever the versions.
+      sharedCrates = [];
+      bothLoaded = Boolean(left.root && right.root);
+      if (bothLoaded) {
+        const leftVersions = versionsByCrate(left.dependencies);
+        const rightVersions = versionsByCrate(right.dependencies);
+        for (const [name, versions] of leftVersions) {
+          if (rightVersions.has(name)) sharedCrates.push({ name, left: versions, right: rightVersions.get(name) });
+        }
+        sharedCrates.sort((a, b) => a.name.localeCompare(b.name));
+      }
+      renderSharedList();
+
       for (const panel of panels) {
         panel.shared = shared;
         if (panel.root) renderTree(panel);
       }
+    }
+
+    // ---- Shared dependencies list ----
+    const sharedList = document.querySelector(".shared-list");
+    const sharedFilter = document.querySelector(".shared-filter");
+    let sharedCrates = [];  // [{name, left: [versions], right: [versions]}]
+    let bothLoaded = false;
+    let linkedCrate = null;  // the crate under the pointer, marked in both trees
+
+    // Compare two versions by Cargo's semver rules: major, minor and patch as
+    // numbers; a pre-release comes before its release; pre-release parts
+    // compare as numbers when numeric, as text otherwise, numbers first, and
+    // fewer parts first; build metadata (after "+") is ignored.
+    function compareVersions(a, b) {
+      const parse = version => {
+        const base = version.split("+")[0];
+        const dash = base.indexOf("-");
+        return {
+          core: (dash < 0 ? base : base.slice(0, dash)).split(".").map(Number),
+          pre: dash < 0 ? null : base.slice(dash + 1).split(".")
+        };
+      };
+      const x = parse(a), y = parse(b);
+      for (let i = 0; i < 3; i++) {
+        const difference = (x.core[i] ?? 0) - (y.core[i] ?? 0);
+        if (difference) return Math.sign(difference);
+      }
+      if (!x.pre || !y.pre) return x.pre ? -1 : y.pre ? 1 : 0;
+      for (let i = 0; i < Math.max(x.pre.length, y.pre.length); i++) {
+        const p = x.pre[i], q = y.pre[i];
+        if (p === undefined) return -1;
+        if (q === undefined) return 1;
+        const pNumeric = /^\d+$/.test(p), qNumeric = /^\d+$/.test(q);
+        if (pNumeric && qNumeric) {
+          const difference = Number(p) - Number(q);
+          if (difference) return Math.sign(difference);
+        } else if (pNumeric !== qNumeric) {
+          return pNumeric ? -1 : 1;
+        } else if (p !== q) {
+          return p < q ? -1 : 1;
+        }
+      }
+      return 0;
+    }
+    const byVersion = compareVersions;
+
+    // Crate name -> its versions in a tree, lowest first.
+    function versionsByCrate(ids) {
+      const versions = new Map();
+      for (const id of ids) {
+        const name = crateOf(id);
+        if (!versions.has(name)) versions.set(name, []);
+        versions.get(name).push(versionOf(id));
+      }
+      for (const list of versions.values()) list.sort(byVersion);
+      return versions;
+    }
+
+    function fillCss(id) {
+      const fill = nodeFill(id);
+      if (Array.isArray(fill)) {
+        const step = 100 / fill.length;
+        return `conic-gradient(${fill.map((color, i) => `${color} ${i * step}% ${(i + 1) * step}%`).join(", ")})`;
+      }
+      return fill === NO_DATA_FILL ? NO_DATA_CSS : fill;
+    }
+
+    // One tree's versions of a crate, each with its point's color.
+    function versionCell(name, versions) {
+      const cell = document.createElement("span");
+      cell.className = "side";
+      for (const version of versions) {
+        const entry = document.createElement("span");
+        entry.className = "v";
+        const dot = document.createElement("span");
+        dot.className = "dot";
+        dot.style.setProperty("--fill", fillCss(`${name}@${version}`));
+        entry.append(dot, version);
+        cell.append(entry);
+      }
+      return cell;
+    }
+
+    function renderSharedList() {
+      loadColors(sharedCrates.flatMap(({ name, left, right }) =>
+        [...left, ...right].map(version => `${name}@${version}`)));
+      const [left, right] = panels;
+      const sides = document.querySelectorAll(".shared-sides span");
+      const leftName = left?.root ? crateOf(left.root.id) : "";
+      const rightName = right?.root ? crateOf(right.root.id) : "";
+      sides[0].textContent = leftName;
+      sides[2].textContent = rightName;
+
+      const query = sharedFilter.value.trim().toLowerCase();
+      const items = sharedCrates.filter(({ name }) => name.toLowerCase().includes(query)).map(crate => {
+        const differs = crate.left.join() !== crate.right.join();
+        const item = document.createElement("li");
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "shared-item";
+        button.dataset.crate = crate.name;
+        // Each tree's newest version decides the comparison.
+        const order = compareVersions(crate.left.at(-1), crate.right.at(-1));
+        const comparison = order < 0 ? `${leftName} uses an older version than ${rightName}`
+          : order > 0 ? `${leftName} uses a newer version than ${rightName}`
+          : `Same newest version in both`;
+        button.setAttribute("aria-label", `Go to ${crate.name} in both trees. ` +
+          `${leftName} uses ${crate.left.join(", ")}; ${rightName} uses ${crate.right.join(", ")}. ${comparison}.`);
+        const title = document.createElement("span");
+        title.className = "title";
+        const name = document.createElement("span");
+        name.className = "name";
+        name.textContent = crate.name;
+        title.append(name);
+        if (differs) {
+          const tag = document.createElement("span");
+          tag.className = "differs";
+          tag.textContent = "Versions differ";
+          title.append(tag);
+        }
+        const versions = document.createElement("span");
+        versions.className = "sides";
+        const symbol = document.createElement("span");
+        symbol.className = "cmp";
+        symbol.textContent = order < 0 ? "<" : order > 0 ? ">" : "=";
+        symbol.title = comparison;
+        versions.append(versionCell(crate.name, crate.left), symbol, versionCell(crate.name, crate.right));
+        button.append(title, versions);
+        item.append(button);
+        return item;
+      });
+      if (!items.length) {
+        const empty = document.createElement("li");
+        empty.className = "shared-empty";
+        empty.textContent = !bothLoaded ? "Load both crates to see what they share."
+          : sharedCrates.length ? "No shared dependencies match the filter."
+          : "These crates share no dependencies.";
+        items.push(empty);
+      }
+      sharedList.replaceChildren(...items);
+    }
+
+    function applyLinked(panel) {
+      d3.select(panel.chart).selectAll("g.node")
+        .classed("linked", d => linkedCrate !== null && !d.data.more && crateOf(d.data.id) === linkedCrate)
+        .filter(".linked").raise();
+    }
+
+    function setLinked(name) {
+      if (name === linkedCrate) return;
+      linkedCrate = name;
+      panels.forEach(applyLinked);
+    }
+
+    sharedFilter.addEventListener("input", renderSharedList);
+
+    // The list is optional: its button shows or hides the middle column.
+    const sharedToggle = document.querySelector(".shared-toggle");
+    sharedToggle.addEventListener("click", () => {
+      const show = sharedToggle.getAttribute("aria-pressed") !== "true";
+      sharedToggle.setAttribute("aria-pressed", String(show));
+      document.querySelector("#shared-column").hidden = !show;
+      document.querySelector("#panels").classList.toggle("with-shared", show);
+      if (!show) setLinked(null);
+      // The trees change width, so redraw them to fit.
+      panels.forEach(panel => panel.root && renderTree(panel));
+    });
+    sharedList.addEventListener("mouseover", event => setLinked(event.target.closest(".shared-item")?.dataset.crate ?? null));
+    sharedList.addEventListener("mouseleave", () => setLinked(null));
+    sharedList.addEventListener("focusin", event => setLinked(event.target.closest(".shared-item")?.dataset.crate ?? null));
+    sharedList.addEventListener("focusout", () => setLinked(null));
+    sharedList.addEventListener("click", event => {
+      const item = event.target.closest(".shared-item");
+      if (item) goToCrate(item.dataset.crate);
+    });
+
+    // The shortest chain of dependencies from the root to the nearest node
+    // that `isTarget` accepts, as node IDs.
+    async function findPath(panel, isTarget) {
+      const { isActive } = await resolver;
+      const rootId = panel.root.id;
+      const previous = new Map([[rootId, null]]);
+      let found = null;
+      let frontier = [rootId];
+      while (frontier.length && !found) {
+        const files = await Promise.all(frontier.map(id => loadCrateFile(crateOf(id))));
+        const next = [];
+        frontier.forEach((id, i) => {
+          const deps = files[i].versions?.[versionOf(id)]?.deps ?? [];
+          const enabled = new Set(panel.enabled[id] ?? []);
+          for (const dep of deps) {
+            if (!isActive(dep, enabled) || !panel.dependencies.has(dep.to) || previous.has(dep.to)) continue;
+            previous.set(dep.to, id);
+            next.push(dep.to);
+            if (!found && isTarget(dep.to)) found = dep.to;
+          }
+        });
+        frontier = next;
+      }
+      if (!found) return null;
+      const path = [];
+      for (let id = found; id; id = previous.get(id)) path.unshift(id);
+      return path;
+    }
+
+    // Open every branch on the way to the nearest node `isTarget` accepts, and return its point.
+    async function revealNode(panel, isTarget) {
+      const root = panel.root;
+      const path = await findPath(panel, isTarget);
+      if (!path || panel.root !== root) return null;
+      let node = root;
+      for (const id of path.slice(1)) {
+        await ensureChildren(panel, node);
+        if (panel.root !== root) return null;
+        const index = node.children.findIndex(child => child.id === id);
+        if (index < 0) return null;
+        node.open = true;
+        node.limit = Math.max(node.limit ?? PAGE_SIZE, index + 1);
+        node = node.children[index];
+      }
+      return node;
+    }
+
+    function scrollToNode(panel, node) {
+      const point = d3.select(panel.chart).selectAll("g.node").filter(d => d.data === node);
+      if (point.empty()) return;
+      const { x, y } = point.datum();
+      panel.chart.scrollTo({
+        left: x - panel.view.viewLeft - panel.chart.clientWidth / 2,
+        top: y - panel.view.top - panel.chart.clientHeight / 2,
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"
+      });
+    }
+
+    // Show a shared crate in both trees: open the way to its nearest version,
+    // trace its path, and center it.
+    async function goToCrate(name) {
+      await Promise.all(panels.map(async panel => {
+        if (!panel.root) return;
+        const node = await revealNode(panel, id => crateOf(id) === name);
+        if (!node) return;
+        closeDetails(panel, false);
+        panel.activeNode = node;
+        renderTree(panel);
+        scrollToNode(panel, node);
+      }));
     }
 
     // Node files tell us which direct children to draw when a crate is opened.
@@ -1013,10 +1384,17 @@
       return visible;
     }
 
+    function clearPath(panel) {
+      if (!panel.activeNode) return;
+      panel.activeNode = null;
+      highlightPath(panel);
+    }
+
     function closeDetails(panel, restoreFocus = true) {
       const previous = panel.selection;
       panel.selection = null;
       panel.details.hidden = true;
+      if (previous) clearPath(panel);
       if (restoreFocus && previous) {
         const card = d3.select(panel.chart).selectAll(".card")
           .filter(d => d.data === previous.node).node();
@@ -1100,11 +1478,9 @@
       const tree = d3.select(panel.chart);
       tree.selectAll("g.node")
         .classed("current-node", node => node.data === panel.activeNode)
-        .classed("path-node", node => path.has(node.data))
-        .classed("dimmed", node => path.size > 0 && !path.has(node.data));
+        .classed("path-node", node => path.has(node.data));
       tree.selectAll(".link")
-        .classed("path-link", edge => path.has(edge.target.data))
-        .classed("dimmed", edge => path.size > 0 && !path.has(edge.target.data));
+        .classed("path-link", edge => path.has(edge.target.data));
     }
 
     function renderTree(panel, anchor) {
@@ -1163,10 +1539,12 @@
         // Bring a hovered point to the front so its label isn't covered by neighbours.
         .on("mouseenter", function () { d3.select(this).raise(); });
 
-      function button(selection, action, label) {
+      function button(selection, action, label, tracesPath = false) {
         function activate(item) {
-          panel.activeNode = item.more ? item.parent : item;
-          highlightPath(panel);
+          if (tracesPath && !item.more) {
+            panel.activeNode = item;
+            highlightPath(panel);
+          }
           action(item);
         }
         return selection.attr("role", "button").attr("tabindex", 0).attr("aria-label", label)
@@ -1181,7 +1559,7 @@
 
       const cards = button(groups.append("g").attr("class", "card"),
         item => item.more ? toggleNode(panel, item) : showDetails(panel, item),
-        d => d.data.more ? d.data.id : "Details for " + d.data.id);
+        d => d.data.more ? d.data.id : "Details for " + d.data.id, true);
       cards.append("title").text(d => d.data.more ? d.data.id : nodeTitle(d.data.id));
       const points = cards.filter(d => !d.data.more);
       // A list of fills splits the dot into equal sections, clockwise from the
@@ -1248,6 +1626,8 @@
       viewLeft = Math.min(labelLeft, Math.max(labelRight - width, (left + right - width) / 2));
       height = bottom - top;
       svg.attr("width", width).attr("height", height).attr("viewBox", [viewLeft, top, width, height]);
+      panel.view = { viewLeft, top };
+      applyLinked(panel);
 
       // Keep the clicked node in view when expanding a branch changes the layout.
       if (anchor) {
@@ -1489,7 +1869,9 @@
         mode.cache.set(id, value);
         colorPending.delete(modeName + "\0" + id);
       }))).then(() => {
-        if (modeName === colorMode) panels.forEach(panel => panel.root && renderTree(panel));
+        if (modeName !== colorMode) return;
+        panels.forEach(panel => panel.root && renderTree(panel));
+        renderSharedList();
       });
     }
 
@@ -1503,8 +1885,20 @@
       colorMode = event.target.value;
       showColorLegend();
       panels.forEach(panel => panel.root && renderTree(panel));
+      renderSharedList();
     });
     showColorLegend();
+
+    const helpMenu = document.querySelector(".help");
+    document.addEventListener("click", event => {
+      if (helpMenu.open && !helpMenu.contains(event.target)) helpMenu.open = false;
+    });
+    helpMenu.addEventListener("keydown", event => {
+      if (event.key === "Escape" && helpMenu.open) {
+        helpMenu.open = false;
+        helpMenu.querySelector("summary").focus();
+      }
+    });
 
     // Change these names to choose the crates shown when the page opens.
     const panels = [
