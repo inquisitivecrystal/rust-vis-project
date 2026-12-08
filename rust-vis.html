@@ -313,6 +313,8 @@
       background: none; color: var(--ink); font: 14px/1.3 var(--font); text-align: left; cursor: pointer;
     }
     .shared-item:hover, .shared-item:focus-visible { background: var(--hover); }
+    /* The row for the crate hovered in a tree. */
+    .shared-item.linked { background: var(--hover); box-shadow: inset 3px 0 0 var(--ink); }
     .shared-item .title { display: flex; align-items: baseline; gap: 8px; }
     .shared-item .name { font-weight: 600; overflow-wrap: anywhere; }
     .shared-item .differs {
@@ -381,7 +383,7 @@
 
     /* A version picked in the shared list stands out in both trees. */
     .node.linked .shared-ring { stroke-width: 3.5; }
-    .node.linked .card circle:not(.shared-ring) { stroke-width: 2.5; }
+    .node.linked .card circle:not(.shared-ring) { stroke-width: 3.5; }
 
     /* ---- Details: a card over the right side of the tree ---- */
     .details {
@@ -1097,6 +1099,7 @@
         button.type = "button";
         button.className = "shared-item";
         button.dataset.crate = crate.name;
+        button.classList.toggle("linked", crate.name === linkedCrate);
         // Each tree's newest version decides the comparison.
         const order = compareVersions(crate.left.at(-1), crate.right.at(-1));
         const comparison = order < 0 ? `${leftName} uses an older version than ${rightName}`
@@ -1141,13 +1144,30 @@
     function applyLinked(panel) {
       d3.select(panel.chart).selectAll("g.node")
         .classed("linked", d => linkedCrate !== null && !d.data.more && crateOf(d.data.id) === linkedCrate)
-        .filter(".linked").raise();
+        // Bring them to the front, except a point with keyboard focus: moving it would drop focus.
+        .filter(function () { return this.classList.contains("linked") && !this.contains(document.activeElement); })
+        .raise();
     }
 
-    function setLinked(name) {
+    // Mark one crate (at any version) in both trees and in the shared list.
+    // `fromTree`: the pointer is in a tree, so scroll the list to the crate's row.
+    function setLinked(name, { fromTree = false } = {}) {
       if (name === linkedCrate) return;
       linkedCrate = name;
       panels.forEach(applyLinked);
+      let row = null;
+      for (const item of sharedList.querySelectorAll(".shared-item")) {
+        const linked = item.dataset.crate === name;
+        item.classList.toggle("linked", linked);
+        if (linked) row = item;
+      }
+      if (fromTree && row && !document.querySelector("#shared-column").hidden) {
+        // Scroll only the list, never the page.
+        const top = row.offsetTop - sharedList.offsetTop;
+        if (top < sharedList.scrollTop || top + row.offsetHeight > sharedList.scrollTop + sharedList.clientHeight) {
+          sharedList.scrollTo({ top: top - sharedList.clientHeight / 2 + row.offsetHeight / 2 });
+        }
+      }
     }
 
     sharedFilter.addEventListener("input", renderSharedList);
@@ -1543,7 +1563,13 @@
         .classed("optional", node => node.data.optional === true)
         .attr("transform", node => `translate(${node.x}, ${node.y})`)
         // Bring a hovered point to the front so its label isn't covered by neighbours.
-        .on("mouseenter", function () { d3.select(this).raise(); });
+        .on("mouseenter", function () { d3.select(this).raise(); })
+        // Hovering or focusing a point marks the same crate, at any version, in
+        // both trees and in the shared list.
+        .on("mouseenter.link focusin.link", (_, d) => {
+          if (!d.data.more) setLinked(crateOf(d.data.id), { fromTree: true });
+        })
+        .on("mouseleave.link focusout.link", () => setLinked(null));
 
       function button(selection, action, label, tracesPath = false) {
         function activate(item) {
