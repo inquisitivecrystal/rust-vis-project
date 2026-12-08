@@ -351,6 +351,25 @@
     .panel-title .version { font-weight: 400; color: var(--ink-muted); margin-left: 6px; }
 
     .chart-area { position: relative; overflow: hidden; }
+
+    /* Zoom buttons float over the tree's top-left corner (details open on the right). */
+    .zoom-controls {
+      position: absolute; top: 10px; left: 10px; z-index: 4;
+      display: flex; gap: 2px; align-items: center;
+      padding: 3px; background: rgba(255, 255, 255, .92);
+      border: 1px solid var(--rule); border-radius: 999px;
+    }
+    .zoom-controls button {
+      min-width: 2em; padding: 3px 9px; border: 0; border-radius: 999px;
+      background: none; color: var(--ink); font: 600 13px/1.2 var(--font); cursor: pointer;
+    }
+    .zoom-controls button:hover { background: var(--hover); }
+    .zoom-level { min-width: 3.4em; text-align: center; font-size: 13px; color: var(--ink-muted); }
+    .zoom-controls .repeats-toggle { margin-left: 4px; border-left: 1px solid var(--rule); border-radius: 0 999px 999px 0; }
+    .zoom-controls .repeats-toggle[aria-pressed="true"] { background: var(--ink); color: white; border-radius: 999px; }
+
+    /* Lines and outlines stay the same width at any zoom. */
+    .link, .node circle { vector-effect: non-scaling-stroke; }
     .chart { height: max(440px, 66vh); overflow: auto; }
     .chart svg { display: block; }
 
@@ -364,10 +383,12 @@
     .node .shared-ring { fill: none; stroke: var(--ink); stroke-width: 1; }
     .slice { stroke: white; stroke-width: 0.8; }
 
+    /* Hover labels stay the same size on screen at any zoom (--zoom is set on the SVG). */
     .node-label {
       visibility: hidden; pointer-events: none;
       fill: var(--ink);
-      paint-order: stroke; stroke: white; stroke-width: 4px; stroke-linejoin: round;
+      font-size: calc(13px / var(--zoom, 1));
+      paint-order: stroke; stroke: white; stroke-width: calc(4px / var(--zoom, 1)); stroke-linejoin: round;
     }
     .node-label .label-value { font-weight: 400; fill: var(--ink-muted); }
     .node:hover .node-label, .node:focus-within .node-label { visibility: visible; }
@@ -377,12 +398,6 @@
     .node .card:focus { outline: none; }
     .node .card:focus-visible circle:not(.shared-ring) { stroke-width: 3; }
 
-    .branch-toggle circle { fill: var(--surface); stroke: var(--link); stroke-width: 1; }
-    .branch-toggle text { font: 700 13px var(--font); fill: var(--ink); }
-    .branch-toggle:hover circle { stroke: var(--ink); fill: var(--hover); }
-    .branch-toggle:focus { outline: none; }
-    .branch-toggle:focus-visible circle { stroke: var(--ink); stroke-width: 2; }
-    .more-link { fill: var(--ink); text-decoration: underline; font-weight: 600; }
 
     /* Clicking a point traces its path to the root. Nothing else changes. */
     .node.path-node .card circle:not(.shared-ring) { stroke-width: 2.5; }
@@ -480,11 +495,12 @@
                 Several licenses: the point is split
               </li>
               <li>
-                <svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="7.5" fill="none" stroke="currentColor"/><text x="8" y="12" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">+</text></svg>
-                Show or hide its dependencies
+                <svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.25"/></svg>
+                Repeat: a version already drawn elsewhere in the tree (shown with “Show repeats”)
               </li>
               <li>Hover a point for its name</li>
               <li>Click a point for its details</li>
+              <li>Zoom with the buttons in each tree, or Ctrl/⌘ + scroll</li>
             </ul>
             <p class="help-note">Data: the top 100,000 crates on crates.io, November 2026.</p>
           </div>
@@ -547,6 +563,15 @@
         <h2 class="panel-title"></h2>
       </header>
       <div class="chart-area">
+        <div class="zoom-controls" role="group" aria-label="Zoom">
+          <button type="button" class="zoom-out" aria-label="Zoom out">−</button>
+          <span class="zoom-level" aria-live="polite">100%</span>
+          <button type="button" class="zoom-in" aria-label="Zoom in">+</button>
+          <button type="button" class="zoom-fit">Fit</button>
+          <button type="button" class="zoom-reset">100%</button>
+          <button type="button" class="repeats-toggle" aria-pressed="false"
+            title="Repeats are versions already drawn in full elsewhere in this tree">Show repeats</button>
+        </div>
         <div class="chart"><svg></svg></div>
         <section class="details" hidden aria-label="Crate details">
           <div class="details-head">
@@ -560,16 +585,17 @@
   </template>
 
   <script>
-    const PAGE_SIZE = 5;
-    // Labels show only on hover, so dots can sit close together. A dot and its
-    // +/− toggle are about 40px wide.
-    const LEVEL_SPACING = 50;
-    const NODE_SPACING = 48;
+    // Labels show only on hover, so dots can sit close together.
+    const DOT_RADIUS = 10;
+    const REPEAT_RADIUS = 6;   // a crate version already drawn in full elsewhere in the tree
+    const LEVEL_SPACING = 56;
+    const NODE_SPACING = 28;
     const SIDE_MARGIN = 80;
+    const MIN_ZOOM = 0.02;
+    const MAX_ZOOM = 4;
 
-    // "Show more" links are wider than a dot, so give them extra room.
     const treeLayout = d3.tree().nodeSize([NODE_SPACING, LEVEL_SPACING])
-      .separation((a, b) => (a.parent === b.parent ? 1 : 1.25) + (a.data.more || b.data.more ? 2 : 0));
+      .separation((a, b) => a.parent === b.parent ? 1 : 1.25);
 
     const jsonCache = new Map();
 
@@ -763,6 +789,8 @@
       panel.loadedName = null;
       input.addEventListener("input", () => updateLoadButton(panel));
 
+      connectZoom(panel, section);
+
       panel.details.querySelector("button").onclick = () => closeDetails(panel);
       panel.details.onkeydown = event => {
         if (event.key === "Escape") closeDetails(panel);
@@ -883,7 +911,7 @@
       version.textContent = versionOf(rootId);
       panel.title.replaceChildren(crateOf(rootId), version);
       updateComparison();
-      autoExpand(panel);
+      buildTree(panel);
     }
 
     // Feature names a user can turn on, as with `cargo build --features`:
@@ -1155,7 +1183,7 @@
 
     function applyLinked(panel) {
       d3.select(panel.chart).selectAll("g.node")
-        .classed("linked", d => linkedCrate !== null && !d.data.more && crateOf(d.data.id) === linkedCrate)
+        .classed("linked", d => linkedCrate !== null && crateOf(d.data.id) === linkedCrate)
         // Bring them to the front, except a point with keyboard focus: moving it would drop focus.
         .filter(function () { return this.classList.contains("linked") && !this.contains(document.activeElement); })
         .raise();
@@ -1205,222 +1233,109 @@
       if (item) goToCrate(item.dataset.crate);
     });
 
-    // The shortest chain of dependencies from the root to the nearest node
-    // that `isTarget` accepts, as node IDs.
-    async function findPath(panel, isTarget) {
-      const { isActive } = await resolver;
-      const rootId = panel.root.id;
-      const previous = new Map([[rootId, null]]);
-      let found = null;
-      let frontier = [rootId];
-      while (frontier.length && !found) {
-        const files = await Promise.all(frontier.map(id => loadCrateFile(crateOf(id))));
-        const next = [];
-        frontier.forEach((id, i) => {
-          const deps = files[i].versions?.[versionOf(id)]?.deps ?? [];
-          const enabled = new Set(panel.enabled[id] ?? []);
-          for (const dep of deps) {
-            if (!isActive(dep, enabled) || !panel.dependencies.has(dep.to) || previous.has(dep.to)) continue;
-            previous.set(dep.to, id);
-            next.push(dep.to);
-            if (!found && isTarget(dep.to)) found = dep.to;
-          }
-        });
-        frontier = next;
-      }
-      if (!found) return null;
-      const path = [];
-      for (let id = found; id; id = previous.get(id)) path.unshift(id);
-      return path;
-    }
-
-    // Open every branch on the way to the nearest node `isTarget` accepts, and return its point.
-    async function revealNode(panel, isTarget) {
-      const root = panel.root;
-      const path = await findPath(panel, isTarget);
-      if (!path || panel.root !== root) return null;
-      let node = root;
-      for (const id of path.slice(1)) {
-        await ensureChildren(panel, node);
-        if (panel.root !== root) return null;
-        const index = node.children.findIndex(child => child.id === id);
-        if (index < 0) return null;
-        node.open = true;
-        node.limit = Math.max(node.limit ?? PAGE_SIZE, index + 1);
-        node = node.children[index];
-      }
-      return node;
-    }
-
+    // Center a point in its panel's view.
     function scrollToNode(panel, node) {
       const point = d3.select(panel.chart).selectAll("g.node").filter(d => d.data === node);
       if (point.empty()) return;
       const { x, y } = point.datum();
       panel.chart.scrollTo({
-        left: x - panel.view.viewLeft - panel.chart.clientWidth / 2,
-        top: y - panel.view.top - panel.chart.clientHeight / 2,
+        left: (x - panel.view.viewLeft) * panel.zoom - panel.chart.clientWidth / 2,
+        top: (y - panel.view.top) * panel.zoom - panel.chart.clientHeight / 2,
         behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"
       });
     }
 
-    // Show a shared crate in both trees: open the way to its nearest version,
-    // trace its path, and center it.
-    async function goToCrate(name) {
-      await Promise.all(panels.map(async panel => {
-        if (!panel.root) return;
-        const node = await revealNode(panel, id => crateOf(id) === name);
-        if (!node) return;
+    // Show a shared crate in both trees: trace the path to its nearest point
+    // (the one drawn in full, closest to the root) and center it.
+    function goToCrate(name) {
+      for (const panel of panels) {
+        if (!panel.root?.children) continue;
+        let node = null;
+        const queue = [panel.root];
+        for (let i = 0; i < queue.length && !node; i++) {
+          for (const child of queue[i].children ?? []) {
+            if (crateOf(child.id) === name) { node = child; break; }
+            queue.push(child);
+          }
+        }
+        if (!node) continue;
         closeDetails(panel, false);
         panel.activeNode = node;
-        renderTree(panel);
+        highlightPath(panel);
         scrollToNode(panel, node);
-      }));
+      }
     }
 
-    // Node files tell us which direct children to draw when a crate is opened.
-    async function loadChildren(panel, node) {
-      const { isActive } = await resolver;
-      const file = await loadCrateFile(crateOf(node.id));
-      const dependencies = file.versions?.[versionOf(node.id)]?.deps ?? [];
+    // The active dependencies of one node, from its (already loaded) crate file.
+    function childrenOf(panel, node, isActive) {
+      const dependencies = crateFiles.get(crateOf(node.id))?.versions?.[versionOf(node.id)]?.deps ?? [];
       // Optional dependencies count only where this tree's features turn them on.
       const enabledNames = new Set(panel.enabled[node.id] ?? []);
-
-      // A shared crate can appear on different branches. Within one branch,
-      // skip ancestors so expanding a dependency can never create a cycle.
-      const ancestors = new Set();
-
-      for (let current = node; current; current = current.parent) {
-        ancestors.add(current.id);
-      }
-
       const children = new Map();
-
       for (const dep of dependencies) {
-        if (!isActive(dep, enabledNames) || !panel.dependencies.has(dep.to) ||
-            ancestors.has(dep.to)) continue;
-
+        if (!isActive(dep, enabledNames) || !panel.dependencies.has(dep.to)) continue;
         const existing = children.get(dep.to);
-
         if (existing) {
           // A required edge takes precedence if the same target appears twice.
           if (dep.optional !== true) existing.optional = false;
         } else {
-          children.set(dep.to, {
-            id: dep.to,
-            parent: node,
-            optional: dep.optional === true
-          });
+          children.set(dep.to, { id: dep.to, parent: node, optional: dep.optional === true });
         }
       }
-
       return [...children.values()];
     }
 
-    // Load a node's children once, without opening it. Shared by clicks,
-    // auto-expansion and the check that decides whether a dot gets a toggle.
-    function ensureChildren(panel, node) {
-      if (node.children) return Promise.resolve(node.children);
-      node.loading ??= loadChildren(panel, node).then(children => {
-        node.children = children;
-        node.limit ??= PAGE_SIZE;
-        node.loadFailed = false;
-        return children;
-      }, error => {
-        node.loadFailed = true;
-        throw error;
-      }).finally(() => { node.loading = null; });
-      return node.loading;
-    }
-
-    // True if the tree as currently opened fits in the panel without scrolling.
-    function fitsInPanel(panel) {
-      const root = d3.hierarchy(panel.root, visibleChildren);
-      treeLayout(root);
-      const [left, right] = d3.extent(root.descendants(), node => node.x);
-      return right - left + SIDE_MARGIN <= panel.chart.clientWidth &&
-        root.height * LEVEL_SPACING + 100 <= panel.chart.clientHeight;
-    }
-
-    // Open the tree level by level, each node with all its children, as long as
-    // the result still fits. Nodes whose children don't fit stay closed.
-    async function autoExpand(panel) {
+    // Build the whole tree. Each crate version's dependencies are drawn once, at
+    // its first (shallowest) appearance; later appearances are smaller end points
+    // marked as repeats. Drawing every copy in full could take millions of points.
+    async function buildTree(panel) {
       const root = panel.root;
-      let level = [root];
-      while (level.length) {
-        const results = await Promise.allSettled(level.map(node => ensureChildren(panel, node)));
-        if (panel.root !== root) return;
-        const next = [];
-        level.forEach((node, i) => {
-          if (results[i].status !== "fulfilled" || !node.children.length) return;
-          node.open = true;
-          node.limit = node.children.length;
-          if (fitsInPanel(panel)) {
-            // Opened from the start with every child: no toggle needed.
-            node.autoOpened = true;
-            next.push(...node.children);
-          } else {
-            node.open = false;
-            node.limit = PAGE_SIZE;
-          }
-        });
-        level = next;
-      }
-      renderTree(panel);
-    }
-
-    async function toggleNode(panel, node) {
-      if (node.busy) return;
-
-      if (node.more) {
-        node.parent.limit += PAGE_SIZE;
-        renderTree(panel, node.parent);
-        return;
-      }
-
-      if (node.children) {
-        node.open = !node.open;
-        renderTree(panel, node);
-        return;
-      }
-
-      const requestId = panel.requestId;
-      node.busy = true;
-      renderTree(panel);
-
       try {
-        await ensureChildren(panel, node);
-        if (panel.requestId !== requestId) return;
+        const { isActive } = await resolver;
+        const crates = [...new Set([root.id, ...panel.dependencies].map(crateOf))];
+        let loaded = 0;
+        const progress = () => {
+          if (panel.root === root && crates.length > 20) {
+            panel.status.textContent = `Loading tree… ${loaded.toLocaleString("en-US")} of ${crates.length.toLocaleString("en-US")} crates`;
+          }
+        };
+        progress();
+        await Promise.all(crates.map(async name => {
+          if (!crateFiles.has(name)) crateFiles.set(name, await loadCrateFile(name));
+          loaded++;
+          progress();
+        }));
+        if (panel.root !== root) return;
 
-        node.limit = PAGE_SIZE;
-        node.open = true;
+        const expanded = new Set([root.id]);
+        const queue = [root];
+        for (let i = 0; i < queue.length; i++) {
+          const node = queue[i];
+          node.children = childrenOf(panel, node, isActive);
+          for (const child of node.children) {
+            if (expanded.has(child.id)) {
+              child.repeat = true;
+              child.children = [];
+            } else {
+              expanded.add(child.id);
+              queue.push(child);
+            }
+          }
+        }
         panel.status.textContent = panel.statusText;
+        renderTree(panel);
+        showWholeOrRoot(panel);
       } catch (error) {
-        if (panel.requestId === requestId) {
-          panel.status.textContent = `Could not load ${node.id}. Click to retry.`;
+        if (panel.root === root) {
+          panel.status.textContent = "Could not load the whole tree. Try loading the crate again.";
           console.error(error);
         }
-      } finally {
-        node.busy = false;
-        if (panel.requestId === requestId) renderTree(panel, node);
       }
     }
 
-    // D3 calls this for each node to find the children currently on screen.
-    function visibleChildren(node) {
-      if (!node.open || !node.children) return [];
-
-      const visible = node.children.slice(0, node.limit);
-      const remaining = node.children.length - visible.length;
-
-      if (remaining > 0) {
-        visible.push({
-          id: `Show ${Math.min(remaining, PAGE_SIZE)} more (${remaining} left)`,
-          more: true,
-          parent: node
-        });
-      }
-
-      return visible;
+    // The children D3 draws: repeats only when the panel shows them.
+    function visibleChildren(panel) {
+      return node => panel.showRepeats ? node.children : node.children?.filter(child => !child.repeat);
     }
 
     function clearPath(panel) {
@@ -1504,13 +1419,6 @@
       }
     }
 
-    function nodePrefix(node) {
-      if (node.more) return "";
-      if (node.busy) return "… ";
-      if (node.children?.length === 0) return "";
-      return node.open ? "− " : "+ ";
-    }
-
     function highlightPath(panel) {
       const path = new Set();
       for (let node = panel.activeNode; node; node = node.parent) path.add(node);
@@ -1522,30 +1430,137 @@
         .classed("path-link", edge => path.has(edge.target.data));
     }
 
-    function renderTree(panel, anchor) {
-      const root = d3.hierarchy(panel.root, visibleChildren);
+    // ---- Zoom ----
+    // Distance from a dot's center to its label's last baseline.
+    function labelBase(node) {
+      return (node.repeat ? REPEAT_RADIUS : DOT_RADIUS) + 8;
+    }
+
+    // Size the SVG for the current zoom so every dot and full hover label can be
+    // scrolled to. Labels keep their size on screen, so in drawing units they
+    // grow as the view zooms out.
+    function sizeChart(panel) {
+      const { left, right, bottom, labels } = panel.layout;
+      const zoom = panel.zoom;
+      const pad = 6 / zoom;
+      let labelLeft = left - SIDE_MARGIN / 2;
+      let labelRight = right + SIDE_MARGIN / 2;
+      let top = -DOT_RADIUS - 8;
+      for (const label of labels) {
+        labelLeft = Math.min(labelLeft, label.x - label.half / zoom - pad);
+        labelRight = Math.max(labelRight, label.x + label.half / zoom + pad);
+        top = Math.min(top, label.y - label.base - label.rise / zoom - pad);
+      }
+      const width = Math.max(panel.chart.clientWidth / zoom, labelRight - labelLeft);
+      // Center on the dots when there's room, without cutting off a label.
+      const viewLeft = Math.min(labelLeft, Math.max(labelRight - width, (left + right - width) / 2));
+      const height = bottom - top;
+      d3.select(panel.chart).select("svg")
+        .style("--zoom", zoom)
+        .attr("width", width * zoom)
+        .attr("height", height * zoom)
+        .attr("viewBox", [viewLeft, top, width, height]);
+      panel.view = { viewLeft, top };
+      panel.zoomLevel.textContent = `${Math.round(zoom * 100)}%`;
+      return panel.view;
+    }
+
+    // Zoom so the drawing point under (x, y) (pixels from the chart's top-left
+    // corner, by default its center) stays where it is.
+    function setZoom(panel, zoom, x = panel.chart.clientWidth / 2, y = panel.chart.clientHeight / 2) {
+      zoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom));
+      if (!panel.layout) return;
+      const chart = panel.chart;
+      const pointX = panel.view.viewLeft + (chart.scrollLeft + x) / panel.zoom;
+      const pointY = panel.view.top + (chart.scrollTop + y) / panel.zoom;
+      panel.zoom = zoom;
+      const view = sizeChart(panel);
+      chart.scrollLeft = (pointX - view.viewLeft) * zoom - x;
+      chart.scrollTop = (pointY - view.top) * zoom - y;
+    }
+
+    // The zoom at which the whole tree fits in the panel, never above 100%.
+    function fitZoom(panel) {
+      const { left, right, bottom } = panel.layout;
+      return Math.min(1,
+        panel.chart.clientWidth / (right - left + SIDE_MARGIN),
+        panel.chart.clientHeight / (bottom + DOT_RADIUS + 40));
+    }
+
+    // Fit the whole tree if the dots stay readable (40% or more); otherwise start
+    // at 40% with the root centered, and leave Fit for the overall shape.
+    const MIN_START_ZOOM = 0.4;
+    function showWholeOrRoot(panel) {
+      const fit = fitZoom(panel);
+      setZoom(panel, Math.max(fit, MIN_START_ZOOM));
+      panel.chart.scrollTop = 0;
+      panel.chart.scrollLeft = fit >= MIN_START_ZOOM
+        ? (panel.chart.scrollWidth - panel.chart.clientWidth) / 2
+        : (0 - panel.view.viewLeft) * panel.zoom - panel.chart.clientWidth / 2;  // the root is at x = 0
+    }
+
+    function connectZoom(panel, section) {
+      panel.showRepeats = false;
+      const repeatsToggle = section.querySelector(".repeats-toggle");
+      repeatsToggle.onclick = () => {
+        panel.showRepeats = !panel.showRepeats;
+        repeatsToggle.setAttribute("aria-pressed", String(panel.showRepeats));
+        repeatsToggle.textContent = panel.showRepeats ? "Hide repeats" : "Show repeats";
+        if (!panel.root) return;
+        renderTree(panel);
+        showWholeOrRoot(panel);
+      };
+      panel.zoom = 1;
+      panel.layout = null;
+      panel.view = { viewLeft: 0, top: 0 };
+      panel.zoomLevel = section.querySelector(".zoom-level");
+      section.querySelector(".zoom-in").onclick = () => setZoom(panel, panel.zoom * 1.25);
+      section.querySelector(".zoom-out").onclick = () => setZoom(panel, panel.zoom / 1.25);
+      section.querySelector(".zoom-reset").onclick = () => setZoom(panel, 1);
+      section.querySelector(".zoom-fit").onclick = () => {
+        if (!panel.layout) return;
+        setZoom(panel, fitZoom(panel));
+        panel.chart.scrollLeft = (panel.chart.scrollWidth - panel.chart.clientWidth) / 2;
+        panel.chart.scrollTop = 0;
+      };
+
+      // Ctrl/⌘ + scroll, and trackpad pinches (sent as wheel events with
+      // ctrlKey), zoom around the pointer. Updates are batched per frame.
+      let pending = null;
+      panel.chart.addEventListener("wheel", event => {
+        if (!event.ctrlKey && !event.metaKey) return;
+        event.preventDefault();
+        const rect = panel.chart.getBoundingClientRect();
+        // Pinches send small deltas, so they get more zoom per unit; one step is
+        // capped so a fast wheel doesn't jump.
+        const perUnit = event.deltaMode === 1 ? 0.05 : event.ctrlKey && Math.abs(event.deltaY) < 50 ? 0.02 : 0.002;
+        const factor = Math.min(2, Math.max(0.5, Math.exp(-event.deltaY * perUnit)));
+        if (pending) {
+          pending.factor *= factor;
+          return;
+        }
+        pending = { factor, x: event.clientX - rect.left, y: event.clientY - rect.top };
+        requestAnimationFrame(() => {
+          setZoom(panel, panel.zoom * pending.factor, pending.x, pending.y);
+          pending = null;
+        });
+      }, { passive: false });
+    }
+
+    function renderTree(panel) {
+      const root = d3.hierarchy(panel.root, visibleChildren(panel));
       treeLayout(root);
 
       const nodes = root.descendants();
       const [left, right] = d3.extent(nodes, node => node.x);
-      // Provisional size; it's widened below once the labels can be measured.
-      let width = Math.max(panel.chart.clientWidth, right - left + SIDE_MARGIN);
-      let height = root.height * LEVEL_SPACING + 100;
-      let viewLeft = (left + right - width) / 2;
       const bottom = root.height * LEVEL_SPACING + 55;
 
-      const svg = d3.select(panel.chart)
-        .select("svg")
-        .attr("width", width)
-        .attr("height", height)
-        .attr("viewBox", [viewLeft, -45, width, height]);
+      // The zoom is set first so the labels are measured at their real size.
+      const svg = d3.select(panel.chart).select("svg").style("--zoom", panel.zoom);
 
-      // Re-rendering replaces every element, so remember what had focus.
+      // Re-rendering replaces every element, so remember which point had focus.
       const focusedElement = svg.node().contains(document.activeElement) ? document.activeElement : null;
-      const focused = focusedElement && {
-        node: d3.select(focusedElement.closest("g.node")).datum()?.data,
-        toggle: focusedElement.classList.contains("branch-toggle")
-      };
+      const focused = focusedElement && d3.select(focusedElement.closest("g.node")).datum()?.data;
 
       svg.selectAll("*").remove();
 
@@ -1556,7 +1571,7 @@
       hatch.append("rect").attr("width", 4).attr("height", 4).attr("fill", "white");
       hatch.append("rect").attr("width", 1.2).attr("height", 4).attr("fill", "#9a9a9a");
 
-      // Draw links first so they sit behind the node cards.
+      // Draw links first so they sit behind the points.
       const linkShape = d3.linkVertical()
         .x(node => node.x)
         .y(node => node.y);
@@ -1574,133 +1589,92 @@
         .attr("class", "node")
         .classed("shared", node => panel.shared.has(node.data.id))
         .classed("optional", node => node.data.optional === true)
+        .classed("repeat", node => node.data.repeat === true)
         .attr("transform", node => `translate(${node.x}, ${node.y})`)
         // Bring a hovered point to the front so its label isn't covered by neighbours.
         .on("mouseenter", function () { d3.select(this).raise(); })
         // Hovering or focusing a point marks the same crate, at any version, in
         // both trees and in the shared list.
-        .on("mouseenter.link focusin.link", (_, d) => {
-          if (!d.data.more) setLinked(crateOf(d.data.id), { fromTree: true });
-        })
+        .on("mouseenter.link focusin.link", (_, d) => setLinked(crateOf(d.data.id), { fromTree: true }))
         .on("mouseleave.link focusout.link", () => setLinked(null));
 
-      function button(selection, action, label, tracesPath = false) {
-        function activate(item) {
-          if (tracesPath && !item.more) {
-            panel.activeNode = item;
-            highlightPath(panel);
-          }
-          action(item);
-        }
-        return selection.attr("role", "button").attr("tabindex", 0).attr("aria-label", label)
-          .on("click", (_, d) => activate(d.data))
-          .on("keydown", (event, d) => {
-            if (event.key === "Enter" || event.key === " ") {
-              event.preventDefault();
-              activate(d.data);
-            }
-          });
+      // Each point is a button: it traces its path to the root and opens its details.
+      function activate(item) {
+        panel.activeNode = item;
+        highlightPath(panel);
+        showDetails(panel, item);
       }
+      const points = groups.append("g").attr("class", "card")
+        .attr("role", "button").attr("tabindex", 0)
+        .attr("aria-label", d => "Details for " + d.data.id + (d.data.repeat ? " (repeat)" : ""))
+        .on("click", (_, d) => activate(d.data))
+        .on("keydown", (event, d) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            activate(d.data);
+          }
+        });
+      points.append("title").text(d => nodeTitle(d.data.id) +
+        (d.data.repeat ? " (repeat: its dependencies are drawn where it first appears)" : ""));
 
-      const cards = button(groups.append("g").attr("class", "card"),
-        item => item.more ? toggleNode(panel, item) : showDetails(panel, item),
-        d => d.data.more ? d.data.id : "Details for " + d.data.id, true);
-      cards.append("title").text(d => d.data.more ? d.data.id : nodeTitle(d.data.id));
-      const points = cards.filter(d => !d.data.more);
       // A list of fills splits the dot into equal sections, clockwise from the
       // top; the circle on top keeps the outline (and the highlight styles).
-      const sliceArc = d3.arc().innerRadius(0).outerRadius(8);
       points.each(function (d) {
         const fill = nodeFill(d.data.id);
         const point = d3.select(this);
+        const radius = d.data.repeat ? REPEAT_RADIUS : DOT_RADIUS;
         if (Array.isArray(fill)) {
           point.selectAll("path.slice")
             .data(d3.pie().value(1).sort(null)(fill))
             .join("path")
             .attr("class", "slice")
-            .attr("d", sliceArc)
-            .style("fill", slice => slice.data);
+            .attr("d", d3.arc().innerRadius(0).outerRadius(radius));
+          point.selectAll("path.slice").style("fill", slice => slice.data);
         }
-        point.append("circle").attr("r", 8).style("fill",
+        point.append("circle").attr("r", radius).style("fill",
           Array.isArray(fill) ? "none" : fill === NO_DATA_FILL ? `url(#${noDataId})` : fill);
         // A second ring marks versions that are also in the other crate's tree.
-        if (panel.shared.has(d.data.id)) point.append("circle").attr("class", "shared-ring").attr("r", 11.5);
+        if (panel.shared.has(d.data.id)) point.append("circle").attr("class", "shared-ring").attr("r", radius + 3.5);
       });
+
       // Hover label: the node ID, with the color mode's value on a second line.
-      // Lines stack upward so the last one sits just above the dot.
+      // The last line sits just above the dot; lines are spaced in em, so the
+      // spacing follows the font size as the zoom changes.
       points.append("text").attr("class", "node-label")
         .each(function (d) {
           const lines = nodeLabelLines(d.data.id);
           d3.select(this).selectAll("tspan").data(lines).join("tspan")
             .attr("class", (_, i) => i === 0 ? "label-id" : "label-value")
             .attr("x", 0)
-            .attr("y", (_, i) => -17 - (lines.length - 1 - i) * 14)
+            .attr("y", (_, i) => i === 0 ? -labelBase(d.data) : null)
+            .attr("dy", (_, i) => i === 0 ? `${-(lines.length - 1) * 1.2}em` : "1.2em")
             .text(line => line);
         });
 
-      // Paging is an action, so keep its label visible.
-      cards.filter(d => d.data.more).append("text").attr("class", "more-link").attr("y", 4)
-        .text(d => d.data.id);
-
-      // Only dots known to have children get a toggle (or one to retry a failed load).
-      // Dots opened in full from the start stay open, so they get none.
-      const toggles = button(groups.filter(d => !d.data.more && !d.data.autoOpened &&
-          (d.data.children?.length > 0 || d.data.busy || d.data.loadFailed))
-        .append("g").attr("class", "branch-toggle"), item => toggleNode(panel, item),
-        d => (d.data.open ? "Collapse " : "Expand ") + d.data.id)
-        .attr("aria-expanded", d => Boolean(d.data.open));
-      toggles.append("circle").attr("cx", -22).attr("r", 9);
-      toggles.append("text").attr("x", -22).attr("y", 4).text(d => nodePrefix(d.data));
-
       highlightPath(panel);
 
-      // Hover labels are hidden but still laid out, so measure every label and
-      // grow the drawing (and so the scroll area) until each one fits in full.
-      let labelLeft = left - SIDE_MARGIN / 2;
-      let labelRight = right + SIDE_MARGIN / 2;
-      let top = -45;
-      groups.selectAll(".card text").each(function () {
-        const node = d3.select(this.closest("g.node")).datum();
+      // Hover labels are hidden but still laid out, so measure each one. Sizes
+      // are stored as they'd be at 100% zoom, for sizeChart.
+      const labels = [];
+      groups.selectAll(".node-label").each(function (d) {
         const box = this.getBBox();
-        labelLeft = Math.min(labelLeft, node.x + box.x - 6);
-        labelRight = Math.max(labelRight, node.x + box.x + box.width + 6);
-        top = Math.min(top, node.y + box.y - 6);
+        const base = labelBase(d.data);
+        labels.push({
+          x: d.x, y: d.y, base,
+          half: box.width / 2 * panel.zoom,
+          rise: (-base - box.y) * panel.zoom
+        });
       });
-      width = Math.max(panel.chart.clientWidth, labelRight - labelLeft);
-      // Center on the dots when there's room, without cutting off a label.
-      viewLeft = Math.min(labelLeft, Math.max(labelRight - width, (left + right - width) / 2));
-      height = bottom - top;
-      svg.attr("width", width).attr("height", height).attr("viewBox", [viewLeft, top, width, height]);
-      panel.view = { viewLeft, top };
+      panel.layout = { left, right, bottom, labels };
+      sizeChart(panel);
       applyLinked(panel);
 
-      // Keep the clicked node in view when expanding a branch changes the layout.
-      if (anchor) {
-        const selected = groups.filter(node => node.data === anchor);
-
-        if (!selected.empty()) {
-          const x = selected.datum().x - viewLeft;
-          panel.chart.scrollLeft = x - panel.chart.clientWidth / 2;
-          (selected.select(".branch-toggle").node() ?? selected.select(".card").node()).focus({ preventScroll: true });
-        }
-      } else if (focused?.node) {
-        const selected = groups.filter(node => node.data === focused.node);
-        const target = focused.toggle ? selected.select(".branch-toggle") : selected.select(".card");
-        target.node()?.focus({ preventScroll: true });
+      if (focused) {
+        groups.filter(node => node.data === focused).select(".card").node()?.focus({ preventScroll: true });
       }
 
-      // Find out which dots on screen have children, then redraw so the
-      // ones that can't be expanded show no toggle.
-      loadColors(nodes.filter(node => !node.data.more).map(node => node.data.id));
+      loadColors(nodes.map(node => node.data.id));
       updateLicenseKey();
-
-      const unknown = nodes.map(node => node.data)
-        .filter(node => !node.more && !node.children && !node.loading && !node.loadFailed);
-      if (unknown.length) {
-        const current = panel.root;
-        Promise.allSettled(unknown.map(node => ensureChildren(panel, node)))
-          .then(() => { if (panel.root === current) renderTree(panel); });
-      }
     }
 
     // ---- Point colors ----
@@ -1893,7 +1867,7 @@
     function visibleLicenseCategories() {
       const ids = new Set();
       for (const panel of panels) {
-        d3.select(panel.chart).selectAll("g.node").each(d => { if (!d.data.more) ids.add(d.data.id); });
+        d3.select(panel.chart).selectAll("g.node").each(d => ids.add(d.data.id));
       }
       if (!document.querySelector("#shared-column").hidden) {
         for (const { name, left, right } of sharedCrates) {
