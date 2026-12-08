@@ -576,6 +576,34 @@
       });
     }
 
+    // Crate names are set large, but a long name shrinks (down to MIN_NAME_SIZE)
+    // so it fits beside its Load button instead of overflowing.
+    const MIN_NAME_SIZE = 28;
+    const measureCanvas = document.createElement("canvas").getContext("2d");
+
+    function fitCrateName(input, form) {
+      input.style.fontSize = "";  // back to the full size from the stylesheet
+      const style = getComputedStyle(input);
+      const fullSize = parseFloat(style.fontSize);
+      const button = form.querySelector("button");
+      const gap = parseFloat(getComputedStyle(form).columnGap) || 0;
+      // A few pixels spare for the caret and rounding.
+      const available = form.clientWidth - button.offsetWidth - gap - 6;
+      measureCanvas.font = `${style.fontWeight} ${fullSize}px ${style.fontFamily}`;
+      const width = measureCanvas.measureText(input.value || input.placeholder || "").width;
+      if (width > available && available > 0) {
+        input.style.fontSize = `${Math.max(MIN_NAME_SIZE, Math.floor(fullSize * available / width))}px`;
+      }
+    }
+
+    function connectNameFit(input, form) {
+      const fit = () => fitCrateName(input, form);
+      input.addEventListener("input", fit);
+      form.addEventListener("submit", fit);
+      new ResizeObserver(fit).observe(form);
+      document.fonts?.ready.then(fit);
+    }
+
     function createPanel(side, initialCrate) {
       const template = document.querySelector("#panel-template");
       const section = template.content.firstElementChild.cloneNode(true);
@@ -588,6 +616,7 @@
       input.id = `crate-${side}`;
       input.value = initialCrate;
       connectSuggestions(input, controls.querySelector(".suggestions"), controls.querySelector("form"));
+      connectNameFit(input, controls.querySelector("form"));
       label.htmlFor = input.id;
       label.textContent = side === "left" ? "First crate" : "Second crate";
       controls.classList.add(side);
