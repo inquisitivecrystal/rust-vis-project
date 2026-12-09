@@ -307,9 +307,6 @@
     }
     .breakdown-foot p { margin: 0; }
     .breakdown-foot p:empty { display: none; }
-    .table-toggle { margin-left: auto; align-self: center; }
-    .table-toggle svg { flex: none; }
-    .table-toggle[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: white; }
 
     /* The cards share their rows (subgrid), so a part's row lines up across
        both crates however long either list is. */
@@ -667,13 +664,6 @@
           <div class="breakdown-foot">
             <p class="breakdown-hint"></p>
             <p class="breakdown-note"></p>
-            <button type="button" class="chip table-toggle" aria-pressed="false"
-              title="Every category, for both crates">
-              <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5">
-                <rect x="1" y="1.75" width="12" height="10.5" rx="2"/><path d="M1 5.25h12M1 8.75h12M5 5.25v7"/>
-              </svg>
-              Full table
-            </button>
           </div>
         </div>
         <div class="breakdown-cards"></div>
@@ -2213,12 +2203,11 @@
     const breakdown = document.querySelector("#breakdown");
     let view = "tree";
     let breakdownShown = null;     // what the view last showed, to skip needless redraws
-    // Lists are opt in: a click on a part of a bar lists that part's crates
-    // (one part at a time); "Show full table" lists every part, each collapsed
-    // until opened.
+    // Below the bars is a table of every part, each row collapsed until opened.
+    // A click on a part of a bar shows only that part's row, opened; a second
+    // click (or closing the row) brings back the whole table.
     let selectedBucket = null;     // {mode, key}: the part picked on the bars
-    let showFullTable = false;
-    const bucketOpen = new Set();  // rows opened by hand in the full table, by mode and key
+    const bucketOpen = new Set();  // rows opened by hand in the table, by mode and key
     const isSelected = key => selectedBucket?.mode === colorMode && selectedBucket.key === key;
 
     function breakdownRow(panel) {
@@ -2293,17 +2282,19 @@
       breakdown.querySelector(".breakdown-heading").replaceChildren("Breakdown",
         element("span", "sub", `${mode.heading}, as a share of each tree’s dependency versions`));
 
-      // The parts listed below the bars: the one picked, or every part in
-      // either tree with the full table. Both cards get the same rows.
+      // The parts listed below the bars: the one picked, or else every part in
+      // either tree. Both cards get the same rows.
       const ready = rows.filter(row => !row.message);
-      const listed = buckets
-        .filter(bucket => ready.some(row => row.items.has(bucket.key)))
-        .filter(bucket => showFullTable || isSelected(bucket.key));
+      const present = buckets.filter(bucket => ready.some(row => row.items.has(bucket.key)));
+      const picked = present.filter(bucket => isSelected(bucket.key));
+      const listed = picked.length ? picked : present;
       const isOpen = bucket => isSelected(bucket.key) || bucketOpen.has(colorMode + "\0" + bucket.key);
 
-      breakdown.querySelector(".breakdown-hint").textContent = listed.some(isOpen)
-        ? "Click a crate for its details."
-        : "Click a part of a bar to list its crates.";
+      breakdown.querySelector(".breakdown-hint").textContent = picked.length
+        ? "Click a crate for its details. Click the part again to see every category."
+        : listed.some(isOpen)
+          ? "Click a crate for its details."
+          : "Click a part of a bar to list its crates.";
       breakdown.querySelector(".breakdown-note").textContent = colorMode === "license"
         ? "A version with several licenses counts in equal parts, as its point is split."
         : "";
@@ -2554,12 +2545,6 @@
       if (dep) showBreakdownDetails(dep.dataset.id, Number(dep.dataset.side));
     });
 
-    const tableToggle = breakdown.querySelector(".table-toggle");
-    tableToggle.addEventListener("click", () => {
-      showFullTable = !showFullTable;
-      tableToggle.setAttribute("aria-pressed", String(showFullTable));
-      renderBreakdown(true);
-    });
 
 
     function setView(next) {
