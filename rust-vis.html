@@ -561,6 +561,11 @@
     }
     .metadata a:hover { border-color: var(--ink); }
 
+    /* In the breakdown, the same card sits at the right of the window, over the lists. */
+    .details.breakdown-details { position: fixed; top: 16px; right: 16px; bottom: 16px; z-index: 30; }
+    .breakdown-details .show-in-tree { margin-top: 4px; }
+    .dep.current { background: var(--hover); box-shadow: inset 0 0 0 1.5px var(--ink); }
+
     /* ---- Small screens: one column ---- */
     @media (max-width: 900px) {
       .matchup { grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 24px 0; }
@@ -673,6 +678,14 @@
         </div>
         <div class="breakdown-cards"></div>
         <div class="bar-tip" aria-hidden="true" hidden></div>
+        <section class="details breakdown-details" hidden aria-label="Crate details">
+          <div class="details-head">
+            <h3></h3>
+            <button type="button" class="button">Close</button>
+          </div>
+          <div class="metadata" aria-live="polite"></div>
+          <button type="button" class="button show-in-tree">Show in tree</button>
+        </section>
       </section>
     </main>
   </div>
@@ -1536,19 +1549,25 @@
       panel.selection = selection;
       panel.details.hidden = false;
       if (panel.layout) sizeChart(panel);
-      panel.details.scrollTop = 0;
-      panel.details.querySelector("h3").textContent = node.id;
-      panel.details.querySelector("button").focus();
-      const body = panel.details.querySelector(".metadata");
+      await fillDetails(panel.details, node.id, () => panel.selection === selection);
+    }
+
+    // Fill a details card (a tree's, or the breakdown's) for one version.
+    // isCurrent() says whether the card still shows this version, as loading is async.
+    async function fillDetails(card, id, isCurrent) {
+      card.scrollTop = 0;
+      card.querySelector("h3").textContent = id;
+      card.querySelector("button").focus();
+      const body = card.querySelector(".metadata");
       body.textContent = "Loading crate details…";
-      const [name, version] = node.id.split("@");
+      const [name, version] = id.split("@");
       try {
         const file = await loadJson("data/nodes/" + encodeURIComponent(name) + ".json");
-        if (panel.selection !== selection) return;
+        if (!isCurrent()) return;
         const release = file.versions?.[version] ?? {};
         const crate = file.crate ?? {};
-        const repoEntry = await loadRepoEntry(node.id).catch(() => null);
-        if (panel.selection !== selection) return;
+        const repoEntry = await loadRepoEntry(id).catch(() => null);
+        if (!isCurrent()) return;
         body.replaceChildren();
         const description = document.createElement("p");
         description.textContent = release.description ?? "";
@@ -1591,7 +1610,7 @@
           body.append(link);
         }
       } catch {
-        if (panel.selection === selection) body.textContent = "Could not load details for " + node.id + ".";
+        if (isCurrent()) body.textContent = "Could not load details for " + id + ".";
       }
     }
 
@@ -2283,7 +2302,7 @@
       const isOpen = bucket => isSelected(bucket.key) || bucketOpen.has(colorMode + "\0" + bucket.key);
 
       breakdown.querySelector(".breakdown-hint").textContent = listed.some(isOpen)
-        ? "Click a crate to see it in its tree."
+        ? "Click a crate for its details."
         : "Click a part of a bar to list its crates.";
       breakdown.querySelector(".breakdown-note").textContent = colorMode === "license"
         ? "A version with several licenses counts in equal parts, as its point is split."
@@ -2370,7 +2389,62 @@
       });
       breakdown.querySelector(".breakdown-cards").replaceChildren(...cards);
       fitSegmentLabels();
+      // A crate whose tree changed under the open card no longer belongs to it.
+      if (breakdownSelection && !panels[breakdownSelection.side]?.dependencies?.has(breakdownSelection.id)) {
+        closeBreakdownDetails(false);
+      }
+      markCurrentDep();
     }
+
+    // ---- Details card in the breakdown: the same card a click on a tree point opens ----
+    const breakdownDetails = breakdown.querySelector(".breakdown-details");
+    let breakdownSelection = null;  // {id, side} of the crate whose card is open
+
+    function showBreakdownDetails(id, side) {
+      const selection = { id, side };
+      breakdownSelection = selection;
+      breakdownDetails.hidden = false;
+      markCurrentDep();
+      fillDetails(breakdownDetails, id, () => breakdownSelection === selection);
+    }
+
+    function closeBreakdownDetails(restoreFocus = true) {
+      const previous = breakdownSelection;
+      breakdownSelection = null;
+      breakdownDetails.hidden = true;
+      markCurrentDep();
+      if (restoreFocus && previous) {
+        breakdown.querySelector(`.dep[data-id="${CSS.escape(previous.id)}"][data-side="${previous.side}"]`)
+          ?.focus({ preventScroll: true });
+      }
+    }
+
+    // Outline the crate whose card is open, in its list.
+    function markCurrentDep() {
+      for (const dep of breakdown.querySelectorAll(".dep")) {
+        dep.classList.toggle("current", breakdownSelection?.id === dep.dataset.id &&
+          String(breakdownSelection.side) === dep.dataset.side);
+      }
+    }
+
+    breakdownDetails.querySelector(".details-head button").addEventListener("click", () => closeBreakdownDetails());
+    breakdownDetails.addEventListener("keydown", event => {
+      if (event.key === "Escape") closeBreakdownDetails();
+    });
+    // A click anywhere outside the card dismisses it. A click on another crate
+    // in a list is left to the list's handler, which shows that crate instead.
+    document.addEventListener("click", event => {
+      if (!breakdownSelection || breakdownDetails.contains(event.target)) return;
+      if (event.target.closest(".breakdown .dep")) return;
+      closeBreakdownDetails(false);
+    });
+    // The card's way back to the trees: that version, with its path, as if clicked there.
+    breakdownDetails.querySelector(".show-in-tree").addEventListener("click", () => {
+      const { id, side } = breakdownSelection;
+      closeBreakdownDetails(false);
+      setView("tree");
+      goToVersion(panels[side], id);
+    });
 
     // A figure that doesn't fit its part is left off; the part's title has it.
     function fitSegmentLabels() {
@@ -2475,12 +2549,9 @@
         return;
       }
 
-      // A crate in a list: back to the trees, at that version.
+      // A crate in a list: its details card, as a click on its point in a tree.
       const dep = event.target.closest(".dep");
-      if (dep) {
-        setView("tree");
-        goToVersion(panels[dep.dataset.side], dep.dataset.id);
-      }
+      if (dep) showBreakdownDetails(dep.dataset.id, Number(dep.dataset.side));
     });
 
     const tableToggle = breakdown.querySelector(".table-toggle");
@@ -2498,6 +2569,7 @@
       document.querySelector("#panels").classList.toggle("offstage", !trees);
       document.querySelector("#panels").inert = !trees;
       breakdown.hidden = trees;
+      if (trees) closeBreakdownDetails(false);
       sharedToggle.hidden = !trees;
       // Start the new view at its top, under the view bar.
       // (The view bar is the first thing in main; it may be stuck to the top.)
