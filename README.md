@@ -92,3 +92,7 @@ python3 scripts/fetch_scancode_licenses.py [INDEX_JSON]
 ```
 
 Downloads the [ScanCode LicenseDB](https://scancode-licensedb.aboutcode.org) index (or reads a local copy) and writes `licenses/scancode-categories.json`: lowercased SPDX identifier → ScanCode license key and category (Permissive, Copyleft, Non-Commercial, …). The viewer colors points by these categories. `js/licenses.js` splits each version's `license` expression into its licenses and looks each one up. Unlike `data/`, this file is checked in, since it's small and doesn't depend on the crates.io dump.
+
+## Credits
+
+License categories come from the [ScanCode LicenseDB](https://scancode-licensedb.aboutcode.org/), © nexB Inc. and others, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). `licenses/scancode-categories.json` is an adapted subset: it maps lowercased SPDX identifiers to ScanCode license keys and categories and drops `LicenseRef-scancode-*` entries. The same attribution is stored in that file's `attribution` field and shown in the viewer's "Key & sources" popover. ScanCode is a trademark of nexB Inc. This project is not affiliated with or endorsed by nexB, and nothing in it is legal advice.

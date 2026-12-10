@@ -1,4 +1,13 @@
 {
+"attribution": {
+"title": "ScanCode LicenseDB",
+"author": "nexB Inc. and others",
+"url": "https://scancode-licensedb.aboutcode.org/",
+"license": "CC-BY-4.0",
+"license_url": "https://creativecommons.org/licenses/by/4.0/",
+"changes": "Reduced to a lookup from lowercased SPDX identifier to ScanCode license key and category; LicenseRef-scancode-* entries dropped.",
+"notice": "ScanCode is a trademark of nexB Inc. Not legal advice."
+},
 "source": "/private/tmp/claude-501/-Users-aris-Documents-code-class-cs177-final-rust-vis-project/e787e3ca-b7e9-4f32-9a76-476c39f6ab3c/scratchpad/scancode/index.json",
 "generated": "2026-12-06T05:06:16+00:00",
 "licenses": {

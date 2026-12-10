@@ -104,6 +104,8 @@
       margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--rule);
       color: var(--ink-muted); font-size: 14px;
     }
+    .help-note.credits { margin-top: 8px; padding-top: 0; border-top: 0; font-size: 12px; }
+    .help-note a { color: inherit; }
 
     .matchup {
       display: grid;
@@ -255,7 +257,7 @@
     .license-key:empty { display: none; }
     .license-key .swatch { white-space: nowrap; }
 
-    /* "How to read": the key, in a popover at the end of the view bar. */
+    /* "Key & sources": the key and data credits, in a popover at the end of the view bar. */
     .help { position: relative; }
     .help summary { list-style: none; }
     .help summary::-webkit-details-marker { display: none; }
@@ -617,7 +619,7 @@
           Shared dependencies
         </button>
         <details class="help">
-          <summary class="chip">How to read</summary>
+          <summary class="chip">Key &amp; sources</summary>
           <div class="help-pop">
             <ul class="encoding-key" aria-label="How to read the trees">
               <li>
@@ -641,6 +643,12 @@
               <li>Zoom with the buttons at the bottom of each tree, or Ctrl/⌘ + scroll. Click the zoom level to go back to 100%</li>
             </ul>
             <p class="help-note">Data: the top 100,000 crates on crates.io, November 2026.</p>
+            <p class="help-note credits">
+              License categories adapted from the
+              <a href="https://scancode-licensedb.aboutcode.org/">ScanCode LicenseDB</a>
+              by nexB Inc. and others
+              (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).
+            </p>
           </div>
         </details>
       </div>

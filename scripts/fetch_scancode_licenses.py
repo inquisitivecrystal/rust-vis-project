@@ -12,6 +12,10 @@ Each SPDX identifier is taken from an entry's `spdx_license_key` and its
 `other_spdx_license_keys` (which cover deprecated identifiers like GPL-3.0).
 A non-deprecated entry wins over a deprecated one with the same identifier,
 and an entry's own `spdx_license_key` wins over another entry's alias.
+
+The LicenseDB data is (c) nexB Inc. and others, licensed under CC-BY-4.0
+(https://creativecommons.org/licenses/by/4.0/). The output is an adapted
+subset, so it carries that attribution and a note of the changes.
 """
 
 import json
@@ -21,6 +25,16 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 INDEX_URL = "https://scancode-licensedb.aboutcode.org/index.json"
+ATTRIBUTION = {
+    "title": "ScanCode LicenseDB",
+    "author": "nexB Inc. and others",
+    "url": "https://scancode-licensedb.aboutcode.org/",
+    "license": "CC-BY-4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Reduced to a lookup from lowercased SPDX identifier to ScanCode "
+               "license key and category; LicenseRef-scancode-* entries dropped.",
+    "notice": "ScanCode is a trademark of nexB Inc. Not legal advice.",
+}
 OUT = Path(__file__).resolve().parent.parent / "licenses" / "scancode-categories.json"
 
 
@@ -57,6 +71,7 @@ def main():
     licenses = {key: value for key, (_, value) in sorted(best.items())}
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(json.dumps({
+        "attribution": ATTRIBUTION,
         "source": source,
         "generated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "licenses": licenses,
