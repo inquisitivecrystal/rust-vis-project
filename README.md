@@ -15,6 +15,26 @@ To draw the tree for a crate:
 
 The root files describe each crate built with its default features. To show a tree with other features, `js/resolve.js` resolves any feature selection in the browser (see [Other feature selections](DATA_FORMAT.md#other-feature-selections)).
 
+## Viewing and hosting
+
+The viewer is `index.html`, a static page. It loads `data/` with relative paths, so it needs a web server rather than `file://`. Locally:
+
+```
+python3 -m http.server
+```
+
+then open <http://localhost:8000/>.
+
+The site is published with GitHub Pages by `.github/workflows/pages.yml`, which runs on each push to `main` (except changes to Markdown files or `scripts/`) and can be started by hand from the Actions tab. `data/` is too large for git, so it lives in `data.zip` on the GitHub Release named by `DATA_RELEASE` in the workflow (currently `data-v2`). The workflow copies the page, `js/` and `licenses/`, unzips the data next to them and deploys. Pages must be set to deploy from "GitHub Actions".
+
+To publish new data, zip it without `data/repos.json` (the viewer doesn't load it):
+
+```
+zip -rqX -9 data.zip data -x 'data/repos.json' '*.DS_Store'
+```
+
+then attach it to a new release and update `DATA_RELEASE`, or replace the asset on the current release and re-run the workflow.
+
 ## Scripts
 
 The scripts in `scripts/` produce `data/`. They use only the Python standard library. They need:
@@ -37,7 +57,7 @@ Reads crates, versions and dependencies from Postgres. It resolves each dependen
 | `--crates NAME ...` | none | Additional root crates, by name. |
 | `--out DIR` | `data` | Output directory. |
 | `--db NAME` | `$PGDATABASE` or `$USER` | Postgres database. |
-| `--pretty` | off | Indent the JSON in roots and nodes (larger files). |
+| `--pretty` | off | Indent the JSON in roots, nodes and `index.json` (larger files). |
 
 To check `js/resolve.js` against the data (Node 18+), run `node js/check_resolver.mjs`. It resolves every root with default features and compares the result with the root files. With `--root NAME --features a,b [--no-default-features]`, it prints that tree's crates instead, for comparing with `cargo tree -e normal,build --target all`.
 

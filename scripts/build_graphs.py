@@ -780,7 +780,7 @@ def main():
         }, args.pretty)
 
     write_json(os.path.join(out, "index.json"),
-               {"generated": generated, "roots": index}, True)
+               {"generated": generated, "roots": index}, args.pretty)
     used = {}
     for vid in keep:
         k = (nodes[vid]["repo"] or {}).get("key")

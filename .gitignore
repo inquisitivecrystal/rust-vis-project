@@ -1,3 +1,6 @@
 */*.pyc
-data
 __pycache__/
+# Too large for git: published through a GitHub Release (see README).
+data
+.DS_Store
+*.zip
