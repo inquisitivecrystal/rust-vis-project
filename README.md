@@ -25,7 +25,7 @@ python3 -m http.server
 
 then open <http://localhost:8000/>.
 
-The site is published with GitHub Pages by `.github/workflows/pages.yml`, which runs on each push to `main` (except changes to Markdown files or `scripts/`) and can be started by hand from the Actions tab. `data/` is too large for git, so it lives in `data.zip` on the GitHub Release named by `DATA_RELEASE` in the workflow (currently `data-v2`). The workflow copies the page, `js/` and `licenses/`, unzips the data next to them and deploys. Pages must be set to deploy from "GitHub Actions".
+The site is published with GitHub Pages by `.github/workflows/pages.yml`, which runs on each push to `main` (except changes to Markdown files or `scripts/`) and can be started by hand from the Actions tab. `data/` is too large for git, so it lives in `data.zip` on the GitHub Release named by `DATA_RELEASE` in the workflow (currently `data-v2`). The workflow copies the page, `video.html` (the project video, from `media/`; nothing links to it yet), `js/` and `licenses/`, unzips the data next to them and deploys. Pages must be set to deploy from "GitHub Actions".
 
 To publish new data, zip it without `data/repos.json` (the viewer doesn't load it):
 

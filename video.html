@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rust crate comparison: video</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500..900&family=Hanken+Grotesk:wght@400..700&display=swap">
+  <style>
+    /* Same palette and type as the viewer (index.html). */
+    :root {
+      --indigo: #141933;
+      --on-indigo: #f2f3fa;
+      --on-indigo-muted: #b4bad8;
+      --ink: #141933;
+      --display: "Big Shoulders Display", "Arial Narrow", sans-serif;
+      --font: "Hanken Grotesk", system-ui, sans-serif;
+      color-scheme: light;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 16px/1.5 var(--font); color: var(--ink); background: #fff; }
+    .page { max-width: 1200px; margin: 0 auto; padding: 0 clamp(16px, 3vw, 40px); }
+    header { background: var(--indigo); color: var(--on-indigo); padding: 28px 0 32px; }
+    .eyebrow { margin: 0 0 6px; color: var(--on-indigo-muted); font-weight: 600; font-size: 14px; }
+    h1 { margin: 0; font: 800 clamp(36px, 6vw, 64px)/1 var(--display); letter-spacing: .01em; }
+    main { padding: 32px 0 56px; }
+    video {
+      display: block; width: 100%; height: auto; aspect-ratio: 1786 / 1160;
+      background: #000; border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="page">
+      <p class="eyebrow">Compare Rust crates</p>
+      <h1>Project video</h1>
+    </div>
+  </header>
+  <main class="page">
+    <video controls preload="metadata" playsinline>
+      <source src="media/rust-vis-vid.mp4" type="video/mp4">
+      <p>Your browser can't play this video. <a href="media/rust-vis-vid.mp4">Download it</a> instead.</p>
+    </video>
+  </main>
+</body>
+</html>

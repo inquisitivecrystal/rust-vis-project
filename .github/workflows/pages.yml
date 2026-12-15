@@ -34,7 +34,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir _site
-          cp -R index.html js licenses _site/
+          cp -R index.html video.html favicon.svg js licenses media _site/
           gh release download "$DATA_RELEASE" --pattern data.zip --dir "$RUNNER_TEMP"
           unzip -q "$RUNNER_TEMP/data.zip" -d _site
           test -f _site/data/index.json
